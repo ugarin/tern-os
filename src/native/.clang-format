@@ -1,0 +1,4 @@
+BasedOnStyle: WebKit
+ColumnLimit: 110
+AllowShortFunctionsOnASingleLine: Inline
+SortIncludes: false

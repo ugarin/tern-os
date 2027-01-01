@@ -7,7 +7,7 @@
 #include <KSharedConfig>
 #include <QSet>
 namespace KWin {
-static const char *FRAG = R"(
+static const char* FRAG = R"(
 uniform sampler2D sampler;
 uniform vec4 modulation;
 uniform float saturation;
@@ -37,9 +37,8 @@ void main() {
     gl_FragColor = c * modulation;
 }
 )";
-static const char *FRAG_CORE_HEAD = "#version 140\nin vec2 texcoord0;\nout vec4 fragColor;\n";
-class RoundedEffect : public OffscreenEffect
-{
+static const char* FRAG_CORE_HEAD = "#version 140\nin vec2 texcoord0;\nout vec4 fragColor;\n";
+class RoundedEffect : public OffscreenEffect {
     Q_OBJECT
 public:
     RoundedEffect()
@@ -48,39 +47,62 @@ public:
         const bool gles = GLPlatform::instance()->isGLES();
         const bool core = !gles && GLPlatform::instance()->glslVersion() >= kVersionNumber(1, 40);
         if (core) {
-            f.replace("varying vec2 texcoord0;\n", ""); f.replace("texture2D", "texture"); f.replace("gl_FragColor", "fragColor"); f.prepend(FRAG_CORE_HEAD);
-        } else if (gles) f.prepend("precision highp float;\n");
+            f.replace("varying vec2 texcoord0;\n", "");
+            f.replace("texture2D", "texture");
+            f.replace("gl_FragColor", "fragColor");
+            f.prepend(FRAG_CORE_HEAD);
+        } else if (gles)
+            f.prepend("precision highp float;\n");
         m_shader = ShaderManager::instance()->generateCustomShader(ShaderTrait::MapTexture, QByteArray(), f);
-        if (!m_shader || !m_shader->isValid()) { qWarning("tern: rounded corner shader failed"); return; }
-        m_geo = m_shader->uniformLocation("geo"); m_frame = m_shader->uniformLocation("frame");
+        if (!m_shader || !m_shader->isValid()) {
+            qWarning("tern: rounded corner shader failed");
+            return;
+        }
+        m_geo = m_shader->uniformLocation("geo");
+        m_frame = m_shader->uniformLocation("frame");
         reconfigure(ReconfigureAll);
         connect(effects, &EffectsHandler::windowAdded, this, &RoundedEffect::watch);
-        connect(effects, &EffectsHandler::windowDeleted, this, [this](EffectWindow *w) { m_on.remove(w); m_max.remove(w); });
+        connect(effects, &EffectsHandler::windowDeleted, this, [this](EffectWindow* w) {
+            m_on.remove(w);
+            m_max.remove(w);
+        });
         connect(effects, &EffectsHandler::windowFullScreenChanged, this, &RoundedEffect::refresh);
-        connect(effects, &EffectsHandler::windowMaximizedStateChanged, this, [this](EffectWindow *x, bool h, bool v) { m_max[x] = h && v; refresh(x); });
-        connect(effects, &EffectsHandler::windowFrameGeometryChanged, this, [this](EffectWindow *x) { refresh(x); });
-        for (auto w : effects->stackingOrder()) watch(w);
+        connect(effects, &EffectsHandler::windowMaximizedStateChanged, this,
+            [this](EffectWindow* x, bool h, bool v) {
+                m_max[x] = h && v;
+                refresh(x);
+            });
+        connect(effects, &EffectsHandler::windowFrameGeometryChanged, this,
+            [this](EffectWindow* x) { refresh(x); });
+        for (auto w : effects->stackingOrder())
+            watch(w);
     }
     static bool supported() { return OffscreenEffect::supported(); }
     void reconfigure(ReconfigureFlags) override
     {
-        auto c = KSharedConfig::openConfig(QStringLiteral("ternrc")); c->reparseConfiguration();
+        auto c = KSharedConfig::openConfig(QStringLiteral("ternrc"));
+        c->reparseConfiguration();
         m_radius = c->group("Decoration").readEntry("Radius", 12.0);
-        for (auto w : effects->stackingOrder()) refresh(w);
+        for (auto w : effects->stackingOrder())
+            refresh(w);
         effects->addRepaintFull();
     }
     int requestedEffectChainPosition() const override { return 97; }
     bool isActive() const override { return !m_on.isEmpty(); }
-    void prePaintWindow(EffectWindow *w, WindowPrePaintData &data, std::chrono::milliseconds t) override
+    void prePaintWindow(EffectWindow* w, WindowPrePaintData& data, std::chrono::milliseconds t) override
     { // the corners are see-through, so whatever is under them has to be painted
         if (m_on.contains(w)) {
-            const QRect f = w->frameGeometry().toAlignedRect(); const int r = int(m_radius) + 1;
-            for (const QPoint &p : {f.topLeft(), QPoint(f.right() + 1 - r, f.y()), QPoint(f.x(), f.bottom() + 1 - r), QPoint(f.right() + 1 - r, f.bottom() + 1 - r)}) data.opaque -= QRect(p, QSize(r, r));
+            const QRect f = w->frameGeometry().toAlignedRect();
+            const int r = int(m_radius) + 1;
+            for (const QPoint& p : { f.topLeft(), QPoint(f.right() + 1 - r, f.y()),
+                     QPoint(f.x(), f.bottom() + 1 - r), QPoint(f.right() + 1 - r, f.bottom() + 1 - r) })
+                data.opaque -= QRect(p, QSize(r, r));
         }
         effects->prePaintWindow(w, data, t);
     }
+
 protected:
-    void drawWindow(EffectWindow *w, int mask, const QRegion &region, WindowPaintData &data) override
+    void drawWindow(EffectWindow* w, int mask, const QRegion& region, WindowPaintData& data) override
     {
         if (m_on.contains(w)) {
             const QRectF e = w->expandedGeometry(), f = w->frameGeometry();
@@ -90,24 +112,37 @@ protected:
         }
         OffscreenEffect::drawWindow(w, mask, region, data);
     }
+
 private:
-    void watch(EffectWindow *w)
+    void watch(EffectWindow* w) { refresh(w); }
+    void refresh(EffectWindow* w)
     {
-        refresh(w);
-    }
-    void refresh(EffectWindow *w)
-    {
-        if (!m_shader || !m_shader->isValid()) return;
+        if (!m_shader || !m_shader->isValid())
+            return;
         const QRectF g = w->frameGeometry(), a = effects->clientArea(MaximizeArea, w);
         const bool full = g.width() >= a.width() && g.height() >= a.height();
-        const bool want = m_radius > 0 && w->isManaged() && !w->isDeleted() && (w->isNormalWindow() || w->isDialog() || w->isUtility()) && !w->isFullScreen() && !full && !m_max.value(w) && w->width() > 60 && w->height() > 40
-            && (w->hasDecoration() || w->windowClass().contains(QLatin1String("firefox"), Qt::CaseInsensitive) || w->windowClass().contains(QLatin1String("thunderbird"), Qt::CaseInsensitive));
-        if (want == m_on.contains(w)) return;
-        if (want) { redirect(w); setShader(w, m_shader.get()); m_on.insert(w); } else { unredirect(w); m_on.remove(w); }
+        const bool want = m_radius > 0 && w->isManaged() && !w->isDeleted()
+            && (w->isNormalWindow() || w->isDialog() || w->isUtility()) && !w->isFullScreen() && !full
+            && !m_max.value(w) && w->width() > 60 && w->height() > 40
+            && (w->hasDecoration() || w->windowClass().contains(QLatin1String("firefox"), Qt::CaseInsensitive)
+                || w->windowClass().contains(QLatin1String("thunderbird"), Qt::CaseInsensitive));
+        if (want == m_on.contains(w))
+            return;
+        if (want) {
+            redirect(w);
+            setShader(w, m_shader.get());
+            m_on.insert(w);
+        } else {
+            unredirect(w);
+            m_on.remove(w);
+        }
         w->addRepaintFull();
     }
-    std::unique_ptr<GLShader> m_shader; int m_geo = -1, m_frame = -1; double m_radius = 12;
-    QSet<EffectWindow *> m_on; QHash<EffectWindow *, bool> m_max;
+    std::unique_ptr<GLShader> m_shader;
+    int m_geo = -1, m_frame = -1;
+    double m_radius = 12;
+    QSet<EffectWindow*> m_on;
+    QHash<EffectWindow*, bool> m_max;
 };
 KWIN_EFFECT_FACTORY_SUPPORTED(RoundedEffect, "metadata.json", return RoundedEffect::supported();)
 }

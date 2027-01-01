@@ -1,20 +1,41 @@
 #!/bin/bash
 # tern-layout dock|taskbar|classic | --reload | --buttons circles|circles-right|flat | --edit
-D=/usr/share/tern/layouts; Q="qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript"
-reload() { if systemctl --user is-active -q plasma-plasmashell.service 2>/dev/null; then systemctl --user restart plasma-plasmashell.service; else pkill -u $UID -x plasmashell; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do pgrep -u $UID -x plasmashell >/dev/null || break; sleep .25; done; setsid plasmashell >/dev/null 2>&1 & fi; }
-buttons() { case $1 in circles) L=XIA R= B=circles;; gel) L=XIA R= B=gel;; gel-right) L= R=IAX B=gel;; circles-right) L= R=IAX B=circles;; flat) L= R=IAX B=flat;; *) return 1;; esac
-  kwriteconfig5 --file ternrc --group Decoration --key Buttons $B; kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft "$L"; kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight "$R"; qdbus org.kde.KWin /KWin reconfigure >/dev/null 2>&1; }
+D=/usr/share/tern/layouts
+Q="qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript"
+reload() { if systemctl --user is-active -q plasma-plasmashell.service 2> /dev/null; then systemctl --user restart plasma-plasmashell.service; else
+  pkill -u $UID -x plasmashell
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    pgrep -u $UID -x plasmashell > /dev/null || break
+    sleep .25
+  done
+  setsid plasmashell > /dev/null 2>&1 &
+fi; }
+buttons() {
+  case $1 in circles) L=XIA R= B=circles ;; gel) L=XIA R= B=gel ;; gel-right) L= R=IAX B=gel ;; circles-right) L= R=IAX B=circles ;; flat) L= R=IAX B=flat ;; *) return 1 ;; esac
+  kwriteconfig5 --file ternrc --group Decoration --key Buttons $B
+  kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft "$L"
+  kwriteconfig5 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight "$R"
+  qdbus org.kde.KWin /KWin reconfigure > /dev/null 2>&1
+}
 case $1 in
- dock|taskbar|classic)
-  K=$($Q 'var p=panels();for(var i=0;i<p.length;i++){var t=p[i].widgets("org.kde.plasma.icontasks");if(t.length){t[0].currentConfigGroup=["General"];print(t[0].readConfig("launchers"));break}}' 2>/dev/null | head -1)
-  J=$(python3 -c 'import json,sys;print(json.dumps([x for x in sys.argv[1].split(",") if x.startswith(("applications:","file:","preferred:"))]))' "$K")
-  O=$(python3 -c 'import json,os;d=json.load(open(os.path.expanduser("~/.config/tern/bar.json")));print(json.dumps({k:bool(d[k]) for k in ("music","weather","control","tray","date") if k in d}))' 2>/dev/null || echo "{}")
-  $Q "var KEEP=$J; var BAR=$O; $(cat $D/common.js) gone(); $(cat $D/$1.js)" || exit 1
-  mkdir -p ~/.config/tern; echo "{\"layout\":\"$1\"}" > ~/.config/tern/layout.json
-  [ "$2" = keep ] || { [ $1 = dock ] && buttons gel || buttons flat; }
-  sleep 2; reload;;
- --reload) sleep .3; reload;;
- --buttons) buttons "$2";;
- --edit) qdbus org.kde.plasmashell /PlasmaShell org.freedesktop.DBus.Properties.Set org.kde.PlasmaShell editMode true;;
- *) echo "usage: tern-layout dock|taskbar|classic"; exit 2;;
+  dock | taskbar | classic)
+    K=$($Q 'var p=panels();for(var i=0;i<p.length;i++){var t=p[i].widgets("org.kde.plasma.icontasks");if(t.length){t[0].currentConfigGroup=["General"];print(t[0].readConfig("launchers"));break}}' 2> /dev/null | head -1)
+    J=$(python3 -c 'import json,sys;print(json.dumps([x for x in sys.argv[1].split(",") if x.startswith(("applications:","file:","preferred:"))]))' "$K")
+    O=$(python3 -c 'import json,os;d=json.load(open(os.path.expanduser("~/.config/tern/bar.json")));print(json.dumps({k:bool(d[k]) for k in ("music","weather","control","tray","date") if k in d}))' 2> /dev/null || echo "{}")
+    $Q "var KEEP=$J; var BAR=$O; $(cat $D/common.js) gone(); $(cat $D/$1.js)" || exit 1
+    mkdir -p ~/.config/tern
+    echo "{\"layout\":\"$1\"}" > ~/.config/tern/layout.json
+    [ "$2" = keep ] || { [ $1 = dock ] && buttons gel || buttons flat; }
+    sleep 2
+    reload
+    ;;
+  --reload)
+    sleep .3
+    reload
+    ;;
+  --buttons) buttons "$2" ;;
+  --edit) qdbus org.kde.plasmashell /PlasmaShell org.freedesktop.DBus.Properties.Set org.kde.PlasmaShell editMode true ;;
+  *)
+    echo "usage: tern-layout dock|taskbar|classic"; exit 2
+    ;;
 esac

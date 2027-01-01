@@ -1,74 +1,183 @@
 #!/usr/bin/python3
 import os, sys, glob, re, shutil, subprocess, time
+
 sys.path.insert(0, os.environ.get('TERN_SHARE', '/usr/share/tern') + '/apps/lib')
 from ternlib import *
 import ternfiles as tf
+
 ADM = ['pkexec', '/usr/libexec/tern-admin']
+
+
 class Runner(Backend):
     progress = pyqtSignal(str)
-    def __init__(self, argv): super().__init__(); self.arg = next((a for a in argv if not a.startswith('--')), '')
+
+    def __init__(self, argv):
+        super().__init__()
+        self.arg = next((a for a in argv if not a.startswith('--')), '')
+
     @pyqtProperty(str, constant=True)
-    def first(self): return self.local(self.arg)
+    def first(self):
+        return self.local(self.arg)
+
     @pyqtSlot(str)
-    def inspect(self, p): self.work('info', tf.inspect, p)
+    def inspect(self, p):
+        self.work('info', tf.inspect, p)
+
     @pyqtSlot(result='QVariant')
     def winApps(self):
         r = []
-        for f in glob.glob(os.path.expanduser('~/.local/share/applications/wine/**/*.desktop'), recursive=True):
-            t = open(f, errors='replace').read(); n = re.search(r'^Name=(.*)$', t, re.M); i = re.search(r'^Icon=(.*)$', t, re.M)
-            if n and not re.search(r'unins|readme|website', n[1], re.I): r.append({'name': n[1], 'icon': i[1] if i else 'wine', 'file': f})
+        for f in glob.glob(
+            os.path.expanduser('~/.local/share/applications/wine/**/*.desktop'), recursive=True
+        ):
+            t = open(f, errors='replace').read()
+            n = re.search(r'^Name=(.*)$', t, re.M)
+            i = re.search(r'^Icon=(.*)$', t, re.M)
+            if n and not re.search(r'unins|readme|website', n[1], re.I):
+                r.append({'name': n[1], 'icon': i[1] if i else 'wine', 'file': f})
         return sorted(r, key=lambda a: a['name'].lower())
+
     @pyqtSlot(str)
-    def startDesktop(self, f): spawn(['gtk-launch', 'wine/' + f.split('/applications/wine/')[1]] if False else ['kioclient', 'exec', f])
+    def startDesktop(self, f):
+        spawn(
+            ['gtk-launch', 'wine/' + f.split('/applications/wine/')[1]] if False else ['kioclient', 'exec', f]
+        )
+
     @pyqtSlot(str, str, bool, bool)
     def act(self, p, a, window, space):
         self.work('act', self._act, p, a, window, space)
+
     def _act(self, p, a, window, space):
-        ok = lambda m, **k: dict(ok=True, msg=m, **k); no = lambda m, **k: dict(ok=False, msg=m or 'That did not work.', **k)
+        ok = lambda m, **k: dict(ok=True, msg=m, **k)
+        no = lambda m, **k: dict(ok=False, msg=m or 'That did not work.', **k)
         if a == 'run':
-            if not os.path.exists(os.path.expanduser('~/.wine')) or space: self.progress.emit('Getting Windows support ready. The first time takes about a minute.')
-            t = time.time(); P = tf.run_exe(p, window, space)
+            if not os.path.exists(os.path.expanduser('~/.wine')) or space:
+                self.progress.emit('Getting Windows support ready. The first time takes about a minute.')
+            t = time.time()
+            P = tf.run_exe(p, window, space)
             try:
                 _, e = P.communicate(timeout=45)
                 if P.returncode and time.time() - t < 40:
-                    why = 'It needs a part of Windows that is missing. Try the Windows extras on the first page.' if re.search(r'not found|mscoree|dll', e or '', re.I) else 'The app closed straight away. Try "Run in its own space", or add Windows extras.'
+                    why = (
+                        'It needs a part of Windows that is missing. Try the Windows extras on the first page.'
+                        if re.search(r'not found|mscoree|dll', e or '', re.I)
+                        else 'The app closed straight away. Try "Run in its own space", or add Windows extras.'
+                    )
                     return no(why)
                 return ok('The app has finished.')
-            except subprocess.TimeoutExpired: return ok('The app is running.')
+            except subprocess.TimeoutExpired:
+                return ok('The app is running.')
         if a == 'mac' or a == 'macpkg':
-            if a == 'macpkg': c = ['darling', 'shell', 'installer', '-pkg', '/Volumes/SystemRoot' + p, '-target', '/']
+            if a == 'macpkg':
+                c = ['darling', 'shell', 'installer', '-pkg', '/Volumes/SystemRoot' + p, '-target', '/']
             else:
-                x = tf.app_info(p)['exe'] if p.rstrip('/').endswith('.app') else p; c = ['konsole', '-e', 'darling', 'shell', '/Volumes/SystemRoot' + x] if tf.kind(p) == 'macho' else ['darling', 'shell', '/Volumes/SystemRoot' + x]
-            r, o, e = run(c, 120); return ok('Finished.') if r in (0, 124) else no('Darling could not run this app. ' + (e.splitlines() or [''])[-1][:160])
+                x = tf.app_info(p)['exe'] if p.rstrip('/').endswith('.app') else p
+                c = (
+                    ['konsole', '-e', 'darling', 'shell', '/Volumes/SystemRoot' + x]
+                    if tf.kind(p) == 'macho'
+                    else ['darling', 'shell', '/Volumes/SystemRoot' + x]
+                )
+            r, o, e = run(c, 120)
+            return (
+                ok('Finished.')
+                if r in (0, 124)
+                else no('Darling could not run this app. ' + (e.splitlines() or [''])[-1][:160])
+            )
         if a == 'macsetup':
-            try: d = tf.darling_debs(self.progress.emit)
-            except Exception as e: return no('Could not reach the Darling downloads. Check your internet connection and try again.')
-            if not d: return no('There is no ready-made package right now. The project site has other ways to install it.', link='https://www.darlinghq.org/')
-            self.progress.emit('Installing Mac support'); r, _, e = run(ADM + ['install-deb'] + d, 1800); return ok('Mac support is ready. Open your app again.', again=True) if r == 0 else no(e)
-        if a == 'unpack': self.progress.emit('Unpacking'); return dict(tf.unpack(p), tag='unpack')
-        if a == 'unpackipa': r = tf.unpack(p, os.path.join(os.path.expanduser('~/Applications'), os.path.basename(p)[:-4])); return dict(r, msg='Unpacked to your Applications folder.') if r['ok'] else r
+            try:
+                d = tf.darling_debs(self.progress.emit)
+            except Exception as e:
+                return no(
+                    'Could not reach the Darling downloads. Check your internet connection and try again.'
+                )
+            if not d:
+                return no(
+                    'There is no ready-made package right now. The project site has other ways to install it.',
+                    link='https://www.darlinghq.org/',
+                )
+            self.progress.emit('Installing Mac support')
+            r, _, e = run(ADM + ['install-deb'] + d, 1800)
+            return ok('Mac support is ready. Open your app again.', again=True) if r == 0 else no(e)
+        if a == 'unpack':
+            self.progress.emit('Unpacking')
+            return dict(tf.unpack(p), tag='unpack')
+        if a == 'unpackipa':
+            r = tf.unpack(p, os.path.join(os.path.expanduser('~/Applications'), os.path.basename(p)[:-4]))
+            return dict(r, msg='Unpacked to your Applications folder.') if r['ok'] else r
         if a == 'ios':
             d = tf.ios_devices()
-            if not d: return no('No iPhone or iPad found. Plug it in, unlock it and tap Trust, then try again.')
-            self.progress.emit('Installing on ' + d[0]['name']); r, o, e = run(['ideviceinstaller', '-u', d[0]['id'], '-i', p], 900)
-            if r == 0 and 'Complete' in o: return ok('Installed on ' + d[0]['name'] + '.')
-            t = o + e; return no('Your device refused the app because it is not signed for it. It only accepts apps signed for it or bought with its account.' if re.search('Verification|Signature|Provision|Signer', t, re.I) else (t.splitlines() or ['Install failed.'])[-1])
+            if not d:
+                return no('No iPhone or iPad found. Plug it in, unlock it and tap Trust, then try again.')
+            self.progress.emit('Installing on ' + d[0]['name'])
+            r, o, e = run(['ideviceinstaller', '-u', d[0]['id'], '-i', p], 900)
+            if r == 0 and 'Complete' in o:
+                return ok('Installed on ' + d[0]['name'] + '.')
+            t = o + e
+            return no(
+                'Your device refused the app because it is not signed for it. It only accepts apps signed for it or bought with its account.'
+                if re.search('Verification|Signature|Provision|Signer', t, re.I)
+                else (t.splitlines() or ['Install failed.'])[-1]
+            )
         if a == 'android':
-            r, o, e = run(['adb', 'install', '-r', p], 600); return ok('Installed on your phone.') if r == 0 else no('No Android phone found, or it refused. Turn on USB debugging, plug it in and accept the prompt.')
-        if a in ('deb', 'rpm'): self.progress.emit('Installing'); r, _, e = run(ADM + ['install-' + a, p], 1800); return ok('Installed. Find it in the Start menu.') if r == 0 else no('Cancelled.' if r in (126, 127) else e)
-        if a == 'appimage': os.chmod(p, os.stat(p).st_mode | 0o100); return ok('Started.') if spawn([p]) else no('It could not start.')
-        if a == 'addmenu': return ok(tf.add_appimage(p) + ' is now in the Start menu.')
-        if a == 'flatpak': self.progress.emit('Installing'); r, _, e = run(['flatpak', 'install', '--user', '-y', '--noninteractive', p], 3600); return ok('Installed. Find it in the Start menu.') if r == 0 else no(e.splitlines()[-1] if e else '')
-        if a == 'jar': return ok('Started.') if spawn(['java', '-jar', p]) else no('Java could not start.')
+            r, o, e = run(['adb', 'install', '-r', p], 600)
+            return (
+                ok('Installed on your phone.')
+                if r == 0
+                else no(
+                    'No Android phone found, or it refused. Turn on USB debugging, plug it in and accept the prompt.'
+                )
+            )
+        if a in ('deb', 'rpm'):
+            self.progress.emit('Installing')
+            r, _, e = run(ADM + ['install-' + a, p], 1800)
+            return (
+                ok('Installed. Find it in the Start menu.')
+                if r == 0
+                else no('Cancelled.' if r in (126, 127) else e)
+            )
+        if a == 'appimage':
+            os.chmod(p, os.stat(p).st_mode | 0o100)
+            return ok('Started.') if spawn([p]) else no('It could not start.')
+        if a == 'addmenu':
+            return ok(tf.add_appimage(p) + ' is now in the Start menu.')
+        if a == 'flatpak':
+            self.progress.emit('Installing')
+            r, _, e = run(['flatpak', 'install', '--user', '-y', '--noninteractive', p], 3600)
+            return (
+                ok('Installed. Find it in the Start menu.') if r == 0 else no(e.splitlines()[-1] if e else '')
+            )
+        if a == 'jar':
+            return ok('Started.') if spawn(['java', '-jar', p]) else no('Java could not start.')
         if a in ('script', 'elf'):
-            os.chmod(p, os.stat(p).st_mode | 0o100); return ok('Running in Terminal.') if spawn(['konsole', '--noclose', '--workdir', os.path.dirname(p), '-e'] + (['bash', p] if a == 'script' else [p])) else no('')
+            os.chmod(p, os.stat(p).st_mode | 0o100)
+            return (
+                ok('Running in Terminal.')
+                if spawn(
+                    ['konsole', '--noclose', '--workdir', os.path.dirname(p), '-e']
+                    + (['bash', p] if a == 'script' else [p])
+                )
+                else no('')
+            )
         return no('Nothing to do for this file.')
+
     @pyqtSlot(str)
     def extra(self, verb):
-        if verb in ('winecfg', 'uninstaller', 'winetricks'): spawn(['wine', verb] if verb != 'winetricks' else ['winetricks']); return
-        if re.match(r'^[a-z0-9_ ]+$', verb): self.work('extra:' + verb, self._extra, verb)
+        if verb in ('winecfg', 'uninstaller', 'winetricks'):
+            spawn(['wine', verb] if verb != 'winetricks' else ['winetricks'])
+            return
+        if re.match(r'^[a-z0-9_ ]+$', verb):
+            self.work('extra:' + verb, self._extra, verb)
+
     def _extra(self, verb):
-        r, o, e = run(['winetricks', '-q'] + verb.split(), 3600); return {'ok': r == 0, 'msg': 'Added.' if r == 0 else 'Could not add it. Check your internet connection.'}
+        r, o, e = run(['winetricks', '-q'] + verb.split(), 3600)
+        return {
+            'ok': r == 0,
+            'msg': 'Added.' if r == 0 else 'Could not add it. Check your internet connection.',
+        }
+
     @pyqtSlot(result=bool)
-    def hasDarling(self): return bool(shutil.which('darling'))
-if __name__ == '__main__': start(Runner, 'run.qml', 'App Runner', 'tern-run', app_id='tern-run')
+    def hasDarling(self):
+        return bool(shutil.which('darling'))
+
+
+if __name__ == '__main__':
+    start(Runner, 'run.qml', 'App Runner', 'tern-run', app_id='tern-run')

@@ -1,26 +1,82 @@
 #!/usr/bin/python3
 """tern-performance auto|full|balanced|light|--detect|--login : keeps Tern pretty on any PC."""
+
 import sys, os
+
 sys.path.insert(0, '/usr/share/tern/apps/lib')
 from ternlib import run, kwrite, load, save
+
+
 def detect():
-    ram = int(open('/proc/meminfo').readline().split()[1]) / 2**20; cores = os.cpu_count() or 1
-    gl = run("glxinfo -B 2>/dev/null | grep -i 'renderer string'", 15)[1].lower(); soft = any(x in gl for x in ('llvmpipe', 'softpipe', 'swrast')) or not gl
-    if ram < 3.2 or cores < 2 or soft and cores < 4: return 'light'
-    if ram < 7 or cores < 4 or soft: return 'balanced'
+    ram = int(open('/proc/meminfo').readline().split()[1]) / 2**20
+    cores = os.cpu_count() or 1
+    gl = run("glxinfo -B 2>/dev/null | grep -i 'renderer string'", 15)[1].lower()
+    soft = any(x in gl for x in ('llvmpipe', 'softpipe', 'swrast')) or not gl
+    if ram < 3.2 or cores < 2 or soft and cores < 4:
+        return 'light'
+    if ram < 7 or cores < 4 or soft:
+        return 'balanced'
     return 'full'
+
+
 #          blur  rounded magic  overview-ish anim  indexing
-P = {'full': (True, True, True, '1', True), 'balanced': (False, True, False, '0.8', True), 'light': (False, False, False, '0.5', False)}
+P = {
+    'full': (True, True, True, '1', True),
+    'balanced': (False, True, False, '0.8', True),
+    'light': (False, False, False, '0.5', False),
+}
+
+
 def apply(m):
-    b, r, g, a, i = P[m]; st = load('style.json', {}).get('style', 'glass'); th = 'tern-jelly' if st == 'jelly' else 'tern-solid' if st == 'solid' or not b else 'tern'
-    ch = [('kwinrc', 'Plugins', 'blurEnabled', b), ('kwinrc', 'Plugins', 'ternroundedEnabled', r), ('kwinrc', 'Plugins', 'ternglassEnabled', b), ('kwinrc', 'Plugins', 'magiclampEnabled', g), ('kwinrc', 'Plugins', 'kwin4_effect_squashEnabled', not g), ('kdeglobals', 'KDE', 'AnimationDurationFactor', a), ('baloofilerc', 'Basic Settings', 'Indexing-Enabled', i), ('plasmarc', 'Theme', 'name', th)]
-    for c in ch: kwrite(*c)
-    for e, on in (('blur', b), ('ternglass', b), ('ternrounded', r), ('magiclamp', g)): run(['qdbus', 'org.kde.KWin', '/Effects', 'org.kde.kwin.Effects.' + ('loadEffect' if on else 'unloadEffect'), e], 10)
-    run(['qdbus', 'org.kde.KWin', '/KWin', 'reconfigure'], 10); run(['balooctl', 'enable' if i else 'disable'], 15); run(['plasma-apply-desktoptheme', th], 15)
+    b, r, g, a, i = P[m]
+    st = load('style.json', {}).get('style', 'glass')
+    th = 'tern-jelly' if st == 'jelly' else 'tern-solid' if st == 'solid' or not b else 'tern'
+    ch = [
+        ('kwinrc', 'Plugins', 'blurEnabled', b),
+        ('kwinrc', 'Plugins', 'ternroundedEnabled', r),
+        ('kwinrc', 'Plugins', 'ternglassEnabled', b),
+        ('kwinrc', 'Plugins', 'magiclampEnabled', g),
+        ('kwinrc', 'Plugins', 'kwin4_effect_squashEnabled', not g),
+        ('kdeglobals', 'KDE', 'AnimationDurationFactor', a),
+        ('baloofilerc', 'Basic Settings', 'Indexing-Enabled', i),
+        ('plasmarc', 'Theme', 'name', th),
+    ]
+    for c in ch:
+        kwrite(*c)
+    for e, on in (('blur', b), ('ternglass', b), ('ternrounded', r), ('magiclamp', g)):
+        run(
+            [
+                'qdbus',
+                'org.kde.KWin',
+                '/Effects',
+                'org.kde.kwin.Effects.' + ('loadEffect' if on else 'unloadEffect'),
+                e,
+            ],
+            10,
+        )
+    run(['qdbus', 'org.kde.KWin', '/KWin', 'reconfigure'], 10)
+    run(['balooctl', 'enable' if i else 'disable'], 15)
+    run(['plasma-apply-desktoptheme', th], 15)
+
+
 a = sys.argv[1] if len(sys.argv) > 1 else '--detect'
-if a == '--detect': m = load('performance.json', {}).get('mode', 'auto'); print(detect() if m == 'auto' else m)
+if a == '--detect':
+    m = load('performance.json', {}).get('mode', 'auto')
+    print(detect() if m == 'auto' else m)
 elif a == '--login':
-    c = load('performance.json', {}); m = c.get('mode', 'auto'); u = detect() if m == 'auto' else m
-    if c.get('applied') != u: apply(u); save('performance.json', {'mode': m, 'applied': u})
-elif a in P or a == 'auto': u = detect() if a == 'auto' else a; apply(u); save('performance.json', {'mode': a, 'applied': u}); print(u)
-else: sys.exit(2)
+    import ternhw
+
+    ternhw.apply_input()
+    c = load('performance.json', {})
+    m = c.get('mode', 'auto')
+    u = detect() if m == 'auto' else m
+    if c.get('applied') != u:
+        apply(u)
+        save('performance.json', {'mode': m, 'applied': u})
+elif a in P or a == 'auto':
+    u = detect() if a == 'auto' else a
+    apply(u)
+    save('performance.json', {'mode': a, 'applied': u})
+    print(u)
+else:
+    sys.exit(2)

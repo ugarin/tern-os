@@ -1,0 +1,80 @@
+#!/usr/bin/python3
+"""Darkens the picture in software, for screens with no brightness control of
+their own. Runs until another copy takes over or the level is 100."""
+
+import os
+import signal
+import sys
+
+from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtGui import QColor
+from PyQt5.QtWidgets import QApplication, QWidget
+
+LEVEL = os.path.join(os.environ.get('XDG_RUNTIME_DIR', '/tmp'), 'tern-dim')
+
+
+def level():
+    try:
+        with open(LEVEL) as f:
+            return max(20, min(100, int(f.read())))
+    except (OSError, ValueError):
+        return 100
+
+
+class Shade(QWidget):
+    def __init__(self, screen):
+        super().__init__(
+            None,
+            Qt.X11BypassWindowManagerHint
+            | Qt.WindowStaysOnTopHint
+            | Qt.FramelessWindowHint
+            | Qt.WindowTransparentForInput
+            | Qt.Tool,
+        )
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setAttribute(Qt.WA_ShowWithoutActivating)
+        self.setGeometry(screen.geometry())
+        screen.geometryChanged.connect(self.setGeometry)
+
+    def paintEvent(self, event):
+        from PyQt5.QtGui import QPainter
+
+        QPainter(self).fillRect(self.rect(), QColor(0, 0, 0, round(255 * (1 - level() / 100))))
+
+
+def main():
+    app = QApplication(sys.argv)
+    shades = []
+
+    def rebuild(*_):
+        for shade in shades:
+            shade.close()
+        shades[:] = [Shade(s) for s in app.screens()]
+        for shade in shades:
+            shade.show()
+            shade.raise_()
+
+    app.screenAdded.connect(rebuild)
+    app.screenRemoved.connect(rebuild)
+    rebuild()
+    last = [level()]
+
+    def check():
+        now = level()
+        if now >= 100:
+            app.quit()
+        if now != last[0]:
+            last[0] = now
+            for shade in shades:
+                shade.update()
+                shade.raise_()
+
+    timer = QTimer()
+    timer.timeout.connect(check)
+    timer.start(120)
+    signal.signal(signal.SIGTERM, lambda *_: app.quit())
+    app.exec_()
+
+
+if __name__ == '__main__':
+    main()

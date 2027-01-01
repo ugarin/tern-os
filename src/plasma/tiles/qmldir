@@ -13,3 +13,4 @@ Tile 1.0 Tile.qml
 WeatherData 1.0 WeatherData.qml
 WeatherMini 1.0 WeatherMini.qml
 WeatherTile 1.0 WeatherTile.qml
+SlidersTile 1.0 SlidersTile.qml

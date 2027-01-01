@@ -1,43 +1,67 @@
 # Tern OS
 
-A Linux desktop with a glass look, easy to use, that opens app files from other systems.
+A desktop system for the family PC. It is Linux underneath (Ubuntu 24.04), with its own look, its own apps and a Control Panel that tries to answer questions in plain words.
 
 ![Desktop](screenshots/desktop.png)
 
-![Control Center in dark mode](screenshots/dark-control-center.png)
+| | |
+| --- | --- |
+| ![Control Panel](screenshots/control-panel.png) | ![Control Center](screenshots/control-center.png) |
+| ![Dark mode](screenshots/dark.png) | ![Sign-in screen](screenshots/sign-in.png) |
 
-![Sign-in screen](screenshots/sign-in.png)
+The name is the bird. Arctic terns fly pole to pole every year, and they do it without fuss.
 
 ## Try it
 
-1. Download the `.iso` from [Releases](../../releases).
-2. **Safest:** open it in VirtualBox. New machine, type *Ubuntu (64-bit)*, 4 GB memory or more, 2 or more processors, 128 MB video memory, 3D acceleration on.
-3. **On a real PC:** write it to a USB stick (8 GB or bigger, it gets erased) and start the PC from it. Nothing changes on the PC until you open *Install Tern OS*. Back up first: installing can erase a disk.
+Download the `.iso` from [Releases](../../releases).
 
-Needs a 64-bit PC, 2 GB of memory (4 GB is better) and 16 GB of storage.
+**In a virtual machine.** The safest way to look around. In VirtualBox make a new machine of type *Ubuntu (64-bit)* with 4 GB of memory, 2 processors and 128 MB of video memory, and turn 3D acceleration on.
 
-## What opens
+**On a real PC.** Write the file to a USB stick of 8 GB or more with Rufus or balenaEtcher (the stick gets erased) and start the PC from it. Nothing on the PC changes until you open *Install Tern OS*. Back up before you install, because installing can erase a disk.
+
+You need a 64-bit PC with 2 GB of memory (4 is better) and 16 GB of storage.
+
+## Which app files open
 
 | File | What happens |
 | --- | --- |
-| `.exe` `.msi` | Runs through Wine. Most apps and many games work. Kernel anti-cheat and driver-level software do not. |
-| `.deb` `.rpm` `.AppImage` `.flatpak` `.jar` `.sh` | Installs or runs natively |
-| `.app` `.dmg` `.pkg` | Unpacks. Running needs Darling, an early project that handles command-line tools and few windowed apps. Apple Silicon-only apps cannot run. |
-| `.ipa` | **Cannot run.** Can be inspected, unpacked, or installed on a connected iPhone or iPad if it is signed for that device |
+| `.exe` `.msi` | Runs through Wine. Most apps and plenty of games work. Anything with kernel anti-cheat or its own driver does not. |
+| `.deb` `.rpm` `.AppImage` `.flatpak` `.jar` `.sh` | Installs or runs |
+| `.app` `.dmg` `.pkg` | Unpacks. Running needs Darling, which is young: command-line tools mostly work, windowed apps mostly don't, Apple Silicon apps never do. |
+| `.ipa` | **Does not run.** iPhone apps need an iPhone. You can look inside one, or install it on a connected device if it is signed for that device. |
 | `.apk` | Installs on a connected Android phone |
 
-## Inside
+## What's in it
 
-- Dock, centred taskbar or classic taskbar. Three materials, light and dark, eight accents.
-- Control Center, and widgets for the desktop, bar and lock screen
-- Control Panel, separate accounts for the family, and a guest account that wipes itself
-- Maps, Weather, Calendar, Notes, Camera, Voice Memos, TV, Toolbox, office apps, Terminal
-- Automatic performance modes, so slow PCs get the same design with lighter effects
+- A dock, a centred taskbar or a classic one. Light and dark. Glass, jelly or solid panels.
+- Widgets for the desktop, the bar and the lock screen
+- Control Center with volume, brightness, Wi-Fi, focus and the rest
+- Control Panel: Wi-Fi, hotspot and VPN, Bluetooth, sound per app, displays, battery, updates and drivers, backup, accessibility, and a page that fixes the usual problems
+- Accounts for everyone, a guest account that wipes itself, and screen-time limits for kids
+- Maps, Weather, Calendar, Notes, Camera, Voice Memos, TV, Toolbox
+- Firefox, Thunderbird, LibreOffice, VLC and a terminal
+- Lighter effects on slow PCs, picked automatically
 
-## Build it yourself
+## Known gaps
 
-On Ubuntu 24.04: `sudo ./build.sh 1.0`. Or run the *Build Tern OS* workflow under Actions.
+It has been tested in virtual machines, not on a wide range of real hardware. If Wi-Fi, sound or graphics misbehave on your PC, please [open an issue](../../issues) and say which model it is. *About* in Control Panel has the details.
 
-## Credits and licence
+## Build it
 
-Tern OS code and artwork are GPL-3.0-or-later. Built on Ubuntu, KDE Plasma, Wine, LibreOffice, VLC and many other open-source projects under their own licences. Map data © OpenStreetMap contributors. Weather data by Open-Meteo.com. An independent project, not affiliated with any of the companies whose file formats it opens.
+On Ubuntu 24.04:
+
+    sudo ./build.sh 1.1
+
+It takes an hour or so and about 30 GB of disk. The *Build Tern OS* workflow under Actions does the same.
+
+| Folder | |
+| --- | --- |
+| `src/apps` | The apps. Python for the logic, QML for the windows. |
+| `src/plasma` | Dock, start menu, Control Center, widgets |
+| `src/native` | Window frames and the glass effect, in C++ |
+| `src/art` | Scripts that draw the icons, wallpapers and panel theme |
+| `src/system` | Installer, boot screens, sign-in screen and the helper that runs admin tasks |
+
+## Licence
+
+GPL-3.0-or-later for the code and the artwork here. The system is built on Ubuntu, KDE Plasma, Wine, LibreOffice, VLC and many more projects, each under its own licence. Map data © OpenStreetMap contributors, weather from Open-Meteo.com. Tern OS is independent and has no ties to the companies whose file formats it opens.

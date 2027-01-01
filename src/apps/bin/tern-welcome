@@ -1,15 +1,29 @@
 #!/usr/bin/python3
 import os, sys
+
 sys.path.insert(0, os.environ.get('TERN_SHARE', '/usr/share/tern') + '/apps/lib')
 from ternlib import *
+
+
 class Hello(Backend):
     @pyqtProperty(bool, constant=True)
-    def live(self): return os.path.isdir('/cdrom/casper') or 'boot=casper' in open('/proc/cmdline').read()
+    def live(self):
+        return os.path.isdir('/cdrom/casper') or 'boot=casper' in open('/proc/cmdline').read()
+
     @pyqtSlot(str)
-    def layout(self, l): self.work('layout', lambda: {'ok': run(['tern-layout', l], 60)[0] == 0})
+    def layout(self, l):
+        self.work('layout', lambda: {'ok': run(['tern-layout', l], 60)[0] == 0})
+
     @pyqtSlot(bool)
-    def setDark(self, d): self.work('look', lambda: {'ok': run(['tern-look', 'dark' if d else 'light'], 60)[0] == 0})
+    def setDark(self, d):
+        self.work('look', lambda: {'ok': run(['tern-look', 'dark' if d else 'light'], 60)[0] == 0})
+
     @pyqtSlot()
-    def finish(self): save('welcomed.json', {'done': True})
-if '--login' in sys.argv and load('welcomed.json', {}).get('done'): sys.exit(0)
-if __name__ == '__main__': start(Hello, 'welcome.qml', 'Welcome to Tern', 'tern-welcome', app_id='tern-welcome')
+    def finish(self):
+        save('welcomed.json', {'done': True})
+
+
+if '--login' in sys.argv and load('welcomed.json', {}).get('done'):
+    sys.exit(0)
+if __name__ == '__main__':
+    start(Hello, 'welcome.qml', 'Welcome to Tern', 'tern-welcome', app_id='tern-welcome')

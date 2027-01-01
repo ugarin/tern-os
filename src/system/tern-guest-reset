@@ -1,13 +1,21 @@
 #!/bin/bash
 # PAM session hook: gives every guest session a clean, private home folder.
 [ "$PAM_USER" = guest ] || exit 0
-H=/home/guest; [ "$(getent passwd guest | cut -d: -f6)" = "$H" ] || exit 0
+H=/home/guest
+[ "$(getent passwd guest | cut -d: -f6)" = "$H" ] || exit 0
 case "$PAM_TYPE" in
-open_session) pgrep -u guest >/dev/null && exit 0
-  find "$H" -xdev -mindepth 1 -delete 2>/dev/null; mkdir -p "$H"; cp -rT /etc/skel "$H"; rm -f "$H/Shared"
-  mkdir -p "$H/.config/tern"; echo '{"done":true}' > "$H/.config/tern/welcomed.json"
-  printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > "$H/.config/kscreenlockerrc"
-  printf '[KDE Action Restrictions][$i]\naction/lock_screen=false\n' > "$H/.config/kdeglobals"
-  chown -R guest: "$H"; chmod 700 "$H";;
+  open_session)
+    pgrep -u guest > /dev/null && exit 0
+    find "$H" -xdev -mindepth 1 -delete 2> /dev/null
+    mkdir -p "$H"
+    cp -rT /etc/skel "$H"
+    rm -f "$H/Shared"
+    mkdir -p "$H/.config/tern"
+    echo '{"done":true}' > "$H/.config/tern/welcomed.json"
+    printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > "$H/.config/kscreenlockerrc"
+    printf '[KDE Action Restrictions][$i]\naction/lock_screen=false\n' > "$H/.config/kdeglobals"
+    chown -R guest: "$H"
+    chmod 700 "$H"
+    ;;
 esac
 exit 0

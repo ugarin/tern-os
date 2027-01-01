@@ -1,34 +1,81 @@
 #!/usr/bin/python3
 import os, sys
+
 sys.path.insert(0, os.environ.get('TERN_SHARE', '/usr/share/tern') + '/apps/lib')
 from ternlib import *
 import urllib.parse
+
+
 class B(Backend):
     @pyqtSlot(result='QVariant')
     def places(self):
-        c = load('weather.json', {}); p = load('weather-places.json', [])
-        if c.get('name') and c not in p: p.insert(0, c)
+        c = load('weather.json', {})
+        p = load('weather-places.json', [])
+        if c.get('name') and c not in p:
+            p.insert(0, c)
         return p
+
     @pyqtSlot(str)
-    def find(self, q): self.work('find', lambda: [{'name': r['name'], 'where': ', '.join(x for x in (r.get('admin1'), r.get('country')) if x), 'lat': r['latitude'], 'lon': r['longitude']} for r in fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&name=' + urllib.parse.quote(q)).get('results', [])])
+    def find(self, q):
+        self.work(
+            'find',
+            lambda: [
+                {
+                    'name': r['name'],
+                    'where': ', '.join(x for x in (r.get('admin1'), r.get('country')) if x),
+                    'lat': r['latitude'],
+                    'lon': r['longitude'],
+                }
+                for r in fetch(
+                    'https://geocoding-api.open-meteo.com/v1/search?count=6&name=' + urllib.parse.quote(q)
+                ).get('results', [])
+            ],
+        )
+
     @pyqtSlot(str, float, float)
     def add(self, n, a, o):
-        p = [x for x in self.places() if x['name'] != n]; p.insert(0, {'name': n, 'lat': a, 'lon': o}); save('weather-places.json', p[:12]); save('weather.json', p[0])
+        p = [x for x in self.places() if x['name'] != n]
+        p.insert(0, {'name': n, 'lat': a, 'lon': o})
+        save('weather-places.json', p[:12])
+        save('weather.json', p[0])
+
     @pyqtSlot(str)
     def drop(self, n):
-        p = [x for x in self.places() if x['name'] != n]; save('weather-places.json', p); save('weather.json', p[0] if p else {})
+        p = [x for x in self.places() if x['name'] != n]
+        save('weather-places.json', p)
+        save('weather.json', p[0] if p else {})
+
     @pyqtSlot(float, float, str)
-    def get(self, a, o, n): self.work('wx', self._get, a, o, n)
+    def get(self, a, o, n):
+        self.work('wx', self._get, a, o, n)
+
     def _get(self, a, o, n):
         q = f'latitude={a}&longitude={o}&timezone=auto'
-        r = fetch('https://api.open-meteo.com/v1/forecast?' + q + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max&forecast_days=10')
-        try: r['aqi'] = fetch('https://air-quality-api.open-meteo.com/v1/air-quality?' + q + '&current=european_aqi')['current']['european_aqi']
-        except Exception: r['aqi'] = None
-        r['ok'] = True; r['name'] = n; return r
+        r = fetch(
+            'https://api.open-meteo.com/v1/forecast?'
+            + q
+            + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max&forecast_days=10'
+        )
+        try:
+            r['aqi'] = fetch(
+                'https://air-quality-api.open-meteo.com/v1/air-quality?' + q + '&current=european_aqi'
+            )['current']['european_aqi']
+        except Exception:
+            r['aqi'] = None
+        r['ok'] = True
+        r['name'] = n
+        return r
+
     @pyqtSlot(result='QVariant')
     def guess(self):
         import re
-        try: z = os.path.realpath('/etc/localtime').split('zoneinfo/')[1].split('/')[-1].replace('_', ' ')
-        except IndexError: z = 'London'
+
+        try:
+            z = os.path.realpath('/etc/localtime').split('zoneinfo/')[1].split('/')[-1].replace('_', ' ')
+        except IndexError:
+            z = 'London'
         return z if z not in ('UTC', 'Universal') else 'London'
-if __name__ == '__main__': start(B, 'weather.qml', 'Weather', 'tern-weather', app_id='tern-weather')
+
+
+if __name__ == '__main__':
+    start(B, 'weather.qml', 'Weather', 'tern-weather', app_id='tern-weather')

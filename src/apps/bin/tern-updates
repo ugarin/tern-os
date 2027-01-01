@@ -1,0 +1,41 @@
+#!/usr/bin/python3
+"""Says once a day that updates are waiting. Runs at sign-in and then sleeps."""
+import os
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, '/usr/share/tern/apps/lib')
+from ternlib import load, run, save, spawn
+from ternpc import packages_waiting
+
+
+def remind():
+    found = packages_waiting()
+    if not found:
+        return
+    urgent = sum(p['security'] for p in found)
+    count = f"{len(found)} update{'' if len(found) == 1 else 's'} ready"
+    detail = f'{urgent} of them fix security holes.' if urgent else 'Install them when it suits you.'
+    answer = subprocess.run(['notify-send', '-a', 'Updates', '-i', 'tern-updates', '-A', 'open=Open', count, detail],
+                            capture_output=True, text=True, timeout=1800)
+    if 'open' in answer.stdout:
+        spawn(['tern-settings', 'updates'])
+
+
+def main():
+    if os.path.exists('/cdrom/casper') or run(['id', '-nG'])[1].split().count('sudo') == 0:
+        return          # not on the live stick, and only for people who can install them
+    time.sleep(180)     # let the desktop settle first
+    while True:
+        if time.time() - load('updates.json', {}).get('told', 0) > 86400:
+            save('updates.json', {'told': time.time()})
+            try:
+                remind()
+            except subprocess.TimeoutExpired:
+                pass
+        time.sleep(3600)
+
+
+if __name__ == '__main__':
+    main()

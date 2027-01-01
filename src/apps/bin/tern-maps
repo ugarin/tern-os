@@ -1,32 +1,118 @@
 #!/usr/bin/python3
 import os, sys
+
 sys.path.insert(0, os.environ.get('TERN_SHARE', '/usr/share/tern') + '/apps/lib')
 from ternlib import *
 import urllib.parse
+
+
 class B(Backend):
     @pyqtProperty(str, constant=True)
-    def tiles(self): return (os.environ.get('TERN_MOCK', 'https:/') + '/tile.openstreetmap.org/')
+    def tiles(self):
+        return os.environ.get('TERN_MOCK', 'https:/') + '/tile.openstreetmap.org/'
+
     @pyqtProperty(str, constant=True)
-    def ua(self): return UA
+    def ua(self):
+        return UA
+
     @pyqtSlot(str)
-    def find(self, q): self.work('find', lambda: {'ok': True, 'r': [{'name': r.get('name') or r['display_name'].split(',')[0], 'where': r['display_name'], 'lat': float(r['lat']), 'lon': float(r['lon']), 'box': [float(v) for v in r['boundingbox']]} for r in fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=7&q=' + urllib.parse.quote(q))]})
+    def find(self, q):
+        self.work(
+            'find',
+            lambda: {
+                'ok': True,
+                'r': [
+                    {
+                        'name': r.get('name') or r['display_name'].split(',')[0],
+                        'where': r['display_name'],
+                        'lat': float(r['lat']),
+                        'lon': float(r['lon']),
+                        'box': [float(v) for v in r['boundingbox']],
+                    }
+                    for r in fetch(
+                        'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=7&q='
+                        + urllib.parse.quote(q)
+                    )
+                ],
+            },
+        )
+
     @pyqtSlot(float, float)
-    def what(self, a, o): self.work('what', lambda: (lambda r: {'ok': 'display_name' in r, 'name': r.get('name') or r.get('display_name', '').split(',')[0], 'where': r.get('display_name', ''), 'lat': a, 'lon': o})(fetch(f'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat={a}&lon={o}')))
+    def what(self, a, o):
+        self.work(
+            'what',
+            lambda: (
+                lambda r: {
+                    'ok': 'display_name' in r,
+                    'name': r.get('name') or r.get('display_name', '').split(',')[0],
+                    'where': r.get('display_name', ''),
+                    'lat': a,
+                    'lon': o,
+                }
+            )(fetch(f'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat={a}&lon={o}')),
+        )
+
     @pyqtSlot(float, float, float, float, str)
-    def route(self, a1, o1, a2, o2, how): self.work('route', self._route, a1, o1, a2, o2, how)
+    def route(self, a1, o1, a2, o2, how):
+        self.work('route', self._route, a1, o1, a2, o2, how)
+
     def _route(self, a1, o1, a2, o2, how):
         k = {'car': 'routed-car', 'bike': 'routed-bike', 'foot': 'routed-foot'}[how]
-        r = fetch(f'https://routing.openstreetmap.de/{k}/route/v1/driving/{o1},{a1};{o2},{a2}?overview=full&geometries=geojson&steps=true', 25)['routes'][0]; st = []
+        r = fetch(
+            f'https://routing.openstreetmap.de/{k}/route/v1/driving/{o1},{a1};{o2},{a2}?overview=full&geometries=geojson&steps=true',
+            25,
+        )['routes'][0]
+        st = []
         for l in r['legs']:
             for s in l['steps']:
-                m = s['maneuver']; t, d, n = m['type'], m.get('modifier', ''), s.get('name') or s.get('ref') or ''
-                w = 'Start' if t == 'depart' else 'Arrive' if t == 'arrive' else 'Take the roundabout' if 'round' in t or 'rotary' in t else 'Go straight' if d == 'straight' else (('Keep ' if t in ('fork', 'merge') or 'slight' in d else 'Turn ') + d.replace('slight ', '').replace('sharp ', 'sharp ')) if d and d != 'uturn' else 'Make a U-turn' if d == 'uturn' else 'Continue'
+                m = s['maneuver']
+                t, d, n = m['type'], m.get('modifier', ''), s.get('name') or s.get('ref') or ''
+                w = (
+                    'Start'
+                    if t == 'depart'
+                    else (
+                        'Arrive'
+                        if t == 'arrive'
+                        else (
+                            'Take the roundabout'
+                            if 'round' in t or 'rotary' in t
+                            else (
+                                'Go straight'
+                                if d == 'straight'
+                                else (
+                                    (
+                                        ('Keep ' if t in ('fork', 'merge') or 'slight' in d else 'Turn ')
+                                        + d.replace('slight ', '').replace('sharp ', 'sharp ')
+                                    )
+                                    if d and d != 'uturn'
+                                    else 'Make a U-turn' if d == 'uturn' else 'Continue'
+                                )
+                            )
+                        )
+                    )
+                )
                 st.append({'t': w + (' on ' + n if n and t != 'arrive' else ''), 'd': s['distance']})
-        return {'ok': True, 'path': [[c[1], c[0]] for c in r['geometry']['coordinates']], 'dist': r['distance'], 'time': r['duration'], 'steps': st}
+        return {
+            'ok': True,
+            'path': [[c[1], c[0]] for c in r['geometry']['coordinates']],
+            'dist': r['distance'],
+            'time': r['duration'],
+            'steps': st,
+        }
+
     @pyqtSlot(result='QVariant')
-    def saved(self): return load('places.json', [])
+    def saved(self):
+        return load('places.json', [])
+
     @pyqtSlot(str, float, float, bool)
-    def star(self, n, a, o, on): p = [x for x in self.saved() if x['name'] != n]; save('places.json', ([{'name': n, 'lat': a, 'lon': o}] if on else []) + p)
+    def star(self, n, a, o, on):
+        p = [x for x in self.saved() if x['name'] != n]
+        save('places.json', ([{'name': n, 'lat': a, 'lon': o}] if on else []) + p)
+
     @pyqtSlot(result='QVariant')
-    def home(self): return load('weather.json', {}) or {'lat': 44.8, 'lon': 20.46, 'name': ''}
-if __name__ == '__main__': start(B, 'maps.qml', 'Maps', 'tern-maps', app_id='tern-maps')
+    def home(self):
+        return load('weather.json', {}) or {'lat': 44.8, 'lon': 20.46, 'name': ''}
+
+
+if __name__ == '__main__':
+    start(B, 'maps.qml', 'Maps', 'tern-maps', app_id='tern-maps')

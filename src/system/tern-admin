@@ -1,109 +1,383 @@
 #!/usr/bin/python3 -I
 """Tern OS privileged helper. Started through pkexec only; every input is validated."""
+
 import grp, os, pwd, re, subprocess, sys, shutil, configparser
+
 NAME = re.compile(r'^[a-z][a-z0-9_-]{0,30}$')
-ENV = dict(os.environ, DEBIAN_FRONTEND='noninteractive', LC_ALL='C.UTF-8', PATH='/usr/sbin:/usr/bin:/sbin:/bin')
-def die(m, c=1): print(m, file=sys.stderr); sys.exit(c)
+ENV = dict(
+    os.environ, DEBIAN_FRONTEND='noninteractive', LC_ALL='C.UTF-8', PATH='/usr/sbin:/usr/bin:/sbin:/bin'
+)
+
+
+def die(m, c=1):
+    print(m, file=sys.stderr)
+    sys.exit(c)
+
+
 def sh(*c, inp=None, ok=False):
     p = subprocess.run(c, input=inp, text=True, capture_output=True, env=ENV)
-    if p.returncode and not ok: die((p.stderr or p.stdout).strip().splitlines()[-1] if (p.stderr or p.stdout).strip() else f'{c[0]} failed')
+    if p.returncode and not ok:
+        die(
+            (p.stderr or p.stdout).strip().splitlines()[-1]
+            if (p.stderr or p.stdout).strip()
+            else f'{c[0]} failed'
+        )
     return p
+
+
 def human(n):
-    if not NAME.match(n): die('That user name is not valid.')
-    try: u = pwd.getpwnam(n)
-    except KeyError: die('There is no user called ' + n)
-    if not 1000 <= u.pw_uid < 60000: die('That is a system account.')
+    if not NAME.match(n):
+        die('That user name is not valid.')
+    try:
+        u = pwd.getpwnam(n)
+    except KeyError:
+        die('There is no user called ' + n)
+    if not 1000 <= u.pw_uid < 60000:
+        die('That is a system account.')
     return u
-def admins(): return [m for m in grp.getgrnam('sudo').gr_mem]
-def caller(): 
-    try: return pwd.getpwuid(int(os.environ.get('PKEXEC_UID', '0'))).pw_name
-    except (KeyError, ValueError): return 'root'
+
+
+def admins():
+    return [m for m in grp.getgrnam('sudo').gr_mem]
+
+
+def caller():
+    try:
+        return pwd.getpwuid(int(os.environ.get('PKEXEC_UID', '0'))).pw_name
+    except (KeyError, ValueError):
+        return 'root'
+
+
 def pw():
     s = sys.stdin.readline().rstrip('\n')
-    if not s or ':' in s and False: die('Please type a password.')
-    if len(s) < 4: die('Please use at least 4 characters.')
+    if not s or ':' in s and False:
+        die('Please type a password.')
+    if len(s) < 4:
+        die('Please use at least 4 characters.')
     return s
+
+
 def ensure_family():
-    sh('groupadd', '-f', 'family'); os.makedirs('/home/Shared', exist_ok=True); shutil.chown('/home/Shared', 'root', 'family'); os.chmod('/home/Shared', 0o2770); sh('setfacl', '-d', '-m', 'g:family:rwx', '/home/Shared', ok=True)
+    sh('groupadd', '-f', 'family')
+    os.makedirs('/home/Shared', exist_ok=True)
+    shutil.chown('/home/Shared', 'root', 'family')
+    os.chmod('/home/Shared', 0o2770)
+    sh('setfacl', '-d', '-m', 'g:family:rwx', '/home/Shared', ok=True)
+
+
 def user_add(n, full, kind):
-    if not NAME.match(n) or n in ('guest', 'shared', 'root'): die('User names use lowercase letters and numbers, and start with a letter.')
-    if re.search(r'[:,\n]', full) or len(full) > 60: die('That name has characters that are not allowed.')
-    if kind not in ('admin', 'standard'): die('Unknown account type.')
-    try: pwd.getpwnam(n); die('There is already a user called ' + n)
-    except KeyError: pass
-    p = pw(); ensure_family()
-    sh('useradd', '-m', '-s', '/bin/bash', '-c', full, '-G', 'family,audio,video,plugdev,netdev', n); os.chmod('/home/' + n, 0o700)
+    if not NAME.match(n) or n in ('guest', 'shared', 'root'):
+        die('User names use lowercase letters and numbers, and start with a letter.')
+    if re.search(r'[:,\n]', full) or len(full) > 60:
+        die('That name has characters that are not allowed.')
+    if kind not in ('admin', 'standard'):
+        die('Unknown account type.')
+    try:
+        pwd.getpwnam(n)
+        die('There is already a user called ' + n)
+    except KeyError:
+        pass
+    p = pw()
+    ensure_family()
+    sh('useradd', '-m', '-s', '/bin/bash', '-c', full, '-G', 'family,audio,video,plugdev,netdev', n)
+    os.chmod('/home/' + n, 0o700)
     sh('chpasswd', inp=f'{n}:{p}\n')
     if kind == 'admin':
-        for g in ('sudo', 'lpadmin', 'adm'): sh('gpasswd', '-a', n, g, ok=True)
+        for g in ('sudo', 'lpadmin', 'adm'):
+            sh('gpasswd', '-a', n, g, ok=True)
+
+
 def user_type(n, kind):
     human(n)
-    if n == 'guest': die('The guest account always stays a guest.')
+    if n == 'guest':
+        die('The guest account always stays a guest.')
     if kind == 'admin':
-        for g in ('sudo', 'lpadmin', 'adm'): sh('gpasswd', '-a', n, g, ok=True)
+        for g in ('sudo', 'lpadmin', 'adm'):
+            sh('gpasswd', '-a', n, g, ok=True)
     elif kind == 'standard':
-        if admins() == [n]: die('This is the only administrator, so it has to stay one.')
-        for g in ('sudo', 'lpadmin', 'adm'): sh('gpasswd', '-d', n, g, ok=True)
-    else: die('Unknown account type.')
+        if admins() == [n]:
+            die('This is the only administrator, so it has to stay one.')
+        for g in ('sudo', 'lpadmin', 'adm'):
+            sh('gpasswd', '-d', n, g, ok=True)
+    else:
+        die('Unknown account type.')
+
+
 def user_del(n, keep):
     human(n)
-    if n == caller(): die('You cannot delete the account you are using.')
-    if admins() == [n]: die('This is the only administrator, so it cannot be deleted.')
-    if subprocess.run(['pgrep', '-u', n], capture_output=True).returncode == 0: die(f'{n} is still signed in. Ask them to sign out first.')
+    if n == caller():
+        die('You cannot delete the account you are using.')
+    if admins() == [n]:
+        die('This is the only administrator, so it cannot be deleted.')
+    if subprocess.run(['pgrep', '-u', n], capture_output=True).returncode == 0:
+        die(f'{n} is still signed in. Ask them to sign out first.')
     sh('userdel', *([] if keep == 'keep' else ['-r']), n, ok=keep != 'keep')
-def user_pass(n): human(n); sh('chpasswd', inp=f'{n}:{pw()}\n')
+
+
+def user_pass(n):
+    human(n)
+    sh('chpasswd', inp=f'{n}:{pw()}\n')
+
+
 def user_name(n, full):
     human(n)
-    if re.search(r'[:,\n]', full) or not full.strip() or len(full) > 60: die('That name has characters that are not allowed.')
+    if re.search(r'[:,\n]', full) or not full.strip() or len(full) > 60:
+        die('That name has characters that are not allowed.')
     sh('usermod', '-c', full, n)
+
+
 def guest(state):
     if state == 'on':
         sh('groupadd', '-f', 'nopasswdlogin')
-        try: pwd.getpwnam('guest')
-        except KeyError: sh('useradd', '-m', '-d', '/home/guest', '-s', '/bin/bash', '-c', 'Guest', '-G', 'nopasswdlogin,audio,video,plugdev', 'guest')
-        sh('passwd', '-l', 'guest', ok=True); os.chmod('/home/guest', 0o700)
+        try:
+            pwd.getpwnam('guest')
+        except KeyError:
+            sh(
+                'useradd',
+                '-m',
+                '-d',
+                '/home/guest',
+                '-s',
+                '/bin/bash',
+                '-c',
+                'Guest',
+                '-G',
+                'nopasswdlogin,audio,video,plugdev',
+                'guest',
+            )
+        sh('passwd', '-l', 'guest', ok=True)
+        os.chmod('/home/guest', 0o700)
     else:
-        try: pwd.getpwnam('guest')
-        except KeyError: return
-        if subprocess.run(['pgrep', '-u', 'guest'], capture_output=True).returncode == 0: die('A guest is signed in right now.')
+        try:
+            pwd.getpwnam('guest')
+        except KeyError:
+            return
+        if subprocess.run(['pgrep', '-u', 'guest'], capture_output=True).returncode == 0:
+            die('A guest is signed in right now.')
         sh('userdel', '-r', 'guest', ok=True)
+
+
 def autologin(n):
-    os.makedirs('/etc/sddm.conf.d', exist_ok=True); f = '/etc/sddm.conf.d/20-autologin.conf'
+    os.makedirs('/etc/sddm.conf.d', exist_ok=True)
+    f = '/etc/sddm.conf.d/20-autologin.conf'
     if n == 'off':
-        if os.path.exists(f): os.unlink(f)
+        if os.path.exists(f):
+            os.unlink(f)
     else:
         human(n)
-        if n == 'guest': die('The guest account cannot sign in automatically.')
+        if n == 'guest':
+            die('The guest account cannot sign in automatically.')
         open(f, 'w').write(f'[Autologin]\nUser={n}\nSession=plasma.desktop\n')
+
+
 def pkgfile(path, exts):
     p = os.path.realpath(path)
-    if not os.path.isfile(p) or not p.lower().endswith(exts): die('That file cannot be installed.')
+    if not os.path.isfile(p) or not p.lower().endswith(exts):
+        die('That file cannot be installed.')
     return p
-def apt(*a): return sh('apt-get', '-y', '-o', 'Dpkg::Options::=--force-confold', '-o', 'DPkg::Lock::Timeout=120', *a)
+
+
+def apt(*a):
+    return sh('apt-get', '-y', '-o', 'Dpkg::Options::=--force-confold', '-o', 'DPkg::Lock::Timeout=120', *a)
+
+
 def install_deb(*paths):
-    ps = [pkgfile(p, ('.deb',)) for p in paths]; r = subprocess.run(['apt-get', '-y', '-o', 'DPkg::Lock::Timeout=120', 'install', *ps], capture_output=True, text=True, env=ENV)
-    if r.returncode: subprocess.run(['apt-get', 'update'], capture_output=True, env=ENV); apt('install', *ps)
+    ps = [pkgfile(p, ('.deb',)) for p in paths]
+    r = subprocess.run(
+        ['apt-get', '-y', '-o', 'DPkg::Lock::Timeout=120', 'install', *ps],
+        capture_output=True,
+        text=True,
+        env=ENV,
+    )
+    if r.returncode:
+        subprocess.run(['apt-get', 'update'], capture_output=True, env=ENV)
+        apt('install', *ps)
+
+
 def install_rpm(path):
-    p = pkgfile(path, ('.rpm',)); import tempfile
+    p = pkgfile(path, ('.rpm',))
+    import tempfile
+
+    if not shutil.which('alien'):
+        subprocess.run(['apt-get', 'update'], capture_output=True, env=ENV)
+        apt('install', '--no-install-recommends', 'alien')
     with tempfile.TemporaryDirectory() as d:
         subprocess.run(['alien', '--to-deb', '--keep-version', p], cwd=d, env=ENV, capture_output=True)
         o = [os.path.join(d, x) for x in os.listdir(d) if x.endswith('.deb')]
-        if not o: die('This .rpm could not be converted.')
+        if not o:
+            die('This .rpm could not be converted.')
         apt('install', *o)
+
+
 def update():
-    sh('apt-get', '-o', 'DPkg::Lock::Timeout=120', 'update'); apt('full-upgrade'); subprocess.run(['/usr/libexec/tern-online-setup'], env=ENV)
-def firewall(s): sh('ufw', '--force', 'enable' if s == 'on' else 'disable')
+    sh('apt-get', '-o', 'DPkg::Lock::Timeout=120', 'update')
+    apt('full-upgrade')
+    subprocess.run(['/usr/libexec/tern-online-setup'], env=ENV)
+
+
+def firewall(s):
+    sh('ufw', '--force', 'enable' if s == 'on' else 'disable')
+
+
 def hostname(n):
-    if not re.match(r'^[A-Za-z0-9][A-Za-z0-9-]{0,62}$', n): die('Use letters, numbers and dashes.')
-    old = open('/etc/hostname').read().strip(); sh('hostnamectl', 'set-hostname', n)
-    h = open('/etc/hosts').read(); h = re.sub(r'^127\.0\.1\.1.*$', '127.0.1.1\t' + n, h, flags=re.M)
-    if '127.0.1.1' not in h: h += f'127.0.1.1\t{n}\n'
+    if not re.match(r'^[A-Za-z0-9][A-Za-z0-9-]{0,62}$', n):
+        die('Use letters, numbers and dashes.')
+    old = open('/etc/hostname').read().strip()
+    sh('hostnamectl', 'set-hostname', n)
+    h = open('/etc/hosts').read()
+    h = re.sub(r'^127\.0\.1\.1.*$', '127.0.1.1\t' + n, h, flags=re.M)
+    if '127.0.1.1' not in h:
+        h += f'127.0.1.1\t{n}\n'
     open('/etc/hosts', 'w').write(h)
-CMD = {'user-add': (user_add, 3), 'user-type': (user_type, 2), 'user-del': (user_del, 2), 'user-pass': (user_pass, 1), 'user-name': (user_name, 2), 'guest': (guest, 1), 'autologin': (autologin, 1), 'install-deb': (install_deb, None), 'install-rpm': (install_rpm, 1), 'update': (update, 0), 'firewall': (firewall, 1), 'hostname': (hostname, 1)}
+
+
+def minutes(text, top):
+    if not re.fullmatch(r'\d{1,4}', text) or int(text) > top:
+        die('That number is out of range.')
+    return int(text)
+
+
+def screen_time(n, weekday, weekend, start, end):
+    """Daily minutes and allowed hours for one person. "off" lifts every limit."""
+    human(n)
+    if n in admins():
+        die('Administrators cannot be limited. Make this a standard account first.')
+    if weekday == 'off':
+        limits, hours = [86400] * 7, range(24)
+    else:
+        a, b = minutes(weekday, 1440) * 60, minutes(weekend, 1440) * 60
+        limits, first, last = [a] * 5 + [b] * 2, minutes(start, 23), minutes(end, 24)
+        if last <= first:
+            die('The end has to be later than the start.')
+        hours = range(first, last)
+    for c in (
+        ('--setalloweddays', n, '1;2;3;4;5;6;7'),
+        ('--setallowedhours', n, 'ALL', ';'.join(map(str, hours))),
+        ('--settimelimits', n, ';'.join(map(str, limits))),
+    ):
+        sh('timekpra', *c)
+
+
+def extra_time(n, mins):
+    human(n)
+    sh('timekpra', '--settimeleft', n, '+', str(minutes(mins, 600) * 60))
+
+
+def driver(name):
+    if not re.fullmatch(r'[a-z0-9][a-z0-9.+-]{2,80}', name):
+        die('Unknown driver.')
+    offered = sh('ubuntu-drivers', 'list', ok=True).stdout.replace(',', ' ').split()
+    if name != 'auto' and name not in offered:
+        die('That driver does not match this PC.')
+    sh('apt-get', '-o', 'DPkg::Lock::Timeout=120', 'update', ok=True)
+    if name == 'auto':
+        sh('ubuntu-drivers', 'install')
+    else:
+        apt('install', name)
+
+
+def fix(what):
+    """One-click repairs from the Fix problems page."""
+    if what == 'network':
+        sh('rfkill', 'unblock', 'all', ok=True)
+        sh('systemctl', 'restart', 'NetworkManager', 'systemd-resolved')
+        sh('resolvectl', 'flush-caches', ok=True)
+    elif what == 'bluetooth':
+        sh('rfkill', 'unblock', 'bluetooth', ok=True)
+        sh('systemctl', 'restart', 'bluetooth')
+    elif what == 'printing':
+        sh('cancel', '-a', ok=True)
+        sh('systemctl', 'restart', 'cups')
+    elif what == 'apps':
+        sh('dpkg', '--configure', '-a', ok=True)
+        sh('apt-get', 'clean')
+        sh('apt-get', '-o', 'DPkg::Lock::Timeout=120', 'update', ok=True)
+        apt('--fix-broken', 'install')
+    elif what == 'boot':
+        sh('update-initramfs', '-u')
+        sh('update-grub')
+    elif what == 'clock':
+        sh('timedatectl', 'set-ntp', 'true')
+        sh('systemctl', 'restart', 'systemd-timesyncd', ok=True)
+    else:
+        die('Unknown repair.')
+
+
+def clean():
+    apt('autoremove', '--purge')
+    sh('apt-get', 'clean')
+    sh('journalctl', '--vacuum-size=100M', ok=True)
+    sh('flatpak', 'uninstall', '--unused', '-y', '--noninteractive', ok=True)
+
+
+def timezone(z):
+    if z not in sh('timedatectl', 'list-timezones').stdout.split():
+        die('Unknown time zone.')
+    sh('timedatectl', 'set-timezone', z)
+
+
+def clock(value):
+    if value in ('auto', 'manual'):
+        sh('timedatectl', 'set-ntp', 'true' if value == 'auto' else 'false')
+        return
+    if not re.fullmatch(r'\d{4}-\d\d-\d\d \d\d:\d\d', value):
+        die('Use a date and time like 2027-01-31 14:30.')
+    sh('timedatectl', 'set-ntp', 'false')
+    sh('timedatectl', 'set-time', value + ':00')
+
+
+def language(code):
+    """Make a language available: locale, translations and spell checking."""
+    if not re.fullmatch(r'[a-z]{2,3}_[A-Z]{2}(@latin)?', code):
+        die('Unknown language.')
+    base, at, variant = code.partition('@')
+    name = f'{base}.UTF-8{at}{variant}' if not at else code
+    gen = open('/etc/locale.gen').read()
+    line = f'{code} UTF-8' if at else f'{name} UTF-8'
+    if not re.search('^' + re.escape(line), gen, re.M):
+        open('/etc/locale.gen', 'a').write('\n' + line + '\n')
+    sh('locale-gen')
+    short = code.split('_')[0]
+    missing = [
+        p
+        for p in (f'language-pack-{short}', f'language-pack-kde-{short}')
+        if sh('dpkg', '-s', p, ok=True).returncode
+    ]
+    if missing and subprocess.run(['apt-get', 'update'], capture_output=True, env=ENV).returncode == 0:
+        for p in missing:
+            sh('apt-get', '-y', 'install', p, ok=True)
+
+
+CMD = {
+    'user-add': (user_add, 3),
+    'user-type': (user_type, 2),
+    'user-del': (user_del, 2),
+    'user-pass': (user_pass, 1),
+    'user-name': (user_name, 2),
+    'guest': (guest, 1),
+    'autologin': (autologin, 1),
+    'install-deb': (install_deb, None),
+    'install-rpm': (install_rpm, 1),
+    'update': (update, 0),
+    'firewall': (firewall, 1),
+    'hostname': (hostname, 1),
+    'screen-time': (screen_time, 5),
+    'extra-time': (extra_time, 2),
+    'driver': (driver, 1),
+    'fix': (fix, 1),
+    'clean': (clean, 0),
+    'timezone': (timezone, 1),
+    'clock': (clock, 1),
+    'language': (language, 1),
+}
 if __name__ == '__main__':
-    if os.geteuid(): die('This helper needs administrator rights.')
+    if os.geteuid():
+        die('This helper needs administrator rights.')
     a = sys.argv[1:]
-    if not a or a[0] not in CMD: die('Unknown request.')
+    if not a or a[0] not in CMD:
+        die('Unknown request.')
     f, n = CMD[a[0]]
-    if n is not None and len(a) - 1 != n or n is None and len(a) < 2: die('Unknown request.')
-    f(*a[1:]); print('ok')
+    if n is not None and len(a) - 1 != n or n is None and len(a) < 2:
+        die('Unknown request.')
+    f(*a[1:])
+    print('ok')

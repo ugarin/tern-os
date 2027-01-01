@@ -1,5 +1,5 @@
-Window.SetBackgroundTopColor(0.105, 0.133, 0.313);
-Window.SetBackgroundBottomColor(0.031, 0.043, 0.117);
+Window.SetBackgroundTopColor(0.086, 0.161, 0.196);
+Window.SetBackgroundBottomColor(0.043, 0.075, 0.094);
 W = Window.GetWidth(); H = Window.GetHeight();
 logo.image = Image("logo.png"); s = H / 5 / logo.image.GetHeight(); if (s > 1) s = 1;
 logo.image = logo.image.Scale(logo.image.GetWidth() * s, logo.image.GetHeight() * s);

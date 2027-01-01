@@ -1,6 +1,6 @@
 [Appearance]
 ColorScheme=Tern
-Font=JetBrains Mono,11,-1,5,50,0,0,0,0,0
+Font=IBM Plex Mono,11,-1,5,50,0,0,0,0,0
 LineSpacing=1
 
 [Cursor Options]
