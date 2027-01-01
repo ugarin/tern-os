@@ -7,11 +7,15 @@ sys.path.insert(0, '/usr/share/tern/apps/lib')
 from ternlib import run, kwrite, load, save
 
 
+def no_gpu():
+    gl = run("glxinfo -B 2>/dev/null | grep -i 'renderer string'", 15)[1].lower()
+    return any(x in gl for x in ('llvmpipe', 'softpipe', 'swrast')) or not gl
+
+
 def detect():
     ram = int(open('/proc/meminfo').readline().split()[1]) / 2**20
     cores = os.cpu_count() or 1
-    gl = run("glxinfo -B 2>/dev/null | grep -i 'renderer string'", 15)[1].lower()
-    soft = any(x in gl for x in ('llvmpipe', 'softpipe', 'swrast')) or not gl
+    soft = no_gpu()
     if ram < 3.2 or cores < 2 or soft and cores < 4:
         return 'light'
     if ram < 7 or cores < 4 or soft:
@@ -29,6 +33,7 @@ P = {
 
 def apply(m):
     b, r, g, a, i = P[m]
+    b = b or m == 'balanced' and not no_gpu()  # any real graphics chip can bend light, memory is not the limit
     st = load('style.json', {}).get('style', 'glass')
     th = 'tern-jelly' if st in ('jelly', 'metal') else 'tern-solid' if st == 'solid' or m == 'light' else 'tern'
     ch = [
