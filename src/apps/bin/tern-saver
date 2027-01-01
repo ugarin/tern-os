@@ -74,7 +74,10 @@ def show(name):
 
 
 def busy():
-    """A film or a game asked for the screen to stay on."""
+    """A film, a game or the installer asked for the screen to stay on."""
+    login = ['busctl', 'get-property', 'org.freedesktop.login1', '/org/freedesktop/login1']
+    if 'idle' in run(login + ['org.freedesktop.login1.Manager', 'BlockInhibited'], 5)[1]:
+        return True
     agent = ['qdbus', 'org.kde.Solid.PowerManagement.PolicyAgent', '/org/kde/Solid/PowerManagement/PolicyAgent']
     return run(agent + ['org.kde.Solid.PowerManagement.PolicyAgent.HasInhibition', '4'], 5)[1] == 'true'
 
