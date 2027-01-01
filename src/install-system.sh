@@ -32,6 +32,11 @@ printf '127.0.0.1\tlocalhost\n127.0.1.1\ttern\n::1\tlocalhost ip6-localhost ip6-
 rm -f $R/etc/legal
 : > $R/etc/legal
 touch $R/etc/skel/.hushlogin
+# the language packs ask for thirty regional variants, which makes installing slow
+for l in en:en_US,en_GB de:de_DE sr:sr_RS hr:hr_HR; do
+  f=$R/var/lib/locales/supported.d/${l%%:*}
+  [ -f $f ] && grep -E "^($(echo ${l#*:} | tr , '|'))" $f > $f.new; [ -s $f.new ] && mv $f.new $f || rm -f $f.new
+done
 rm -f $R/etc/update-motd.d/* 2> /dev/null || true
 # helpers
 install -m755 $S/tern-guest-reset $S/tern-online-setup $S/tern-claude-setup $R/usr/libexec/
