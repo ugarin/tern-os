@@ -1,0 +1,87 @@
+#!/usr/bin/python3
+"""Downloader: finds and fetches app files of every kind. tern-get [link]"""
+import os
+import re
+import sys
+
+sys.path.insert(0, os.environ.get('TERN_SHARE', '/usr/share/tern') + '/apps/lib')
+import terndownload as td
+from ternlib import *
+
+
+class Get(Backend):
+    def __init__(self, argv):
+        super().__init__(argv)
+        self.jobs = []
+        self.told = set()
+        self.folder = run(['xdg-user-dir', 'DOWNLOAD'], 5)[1] or os.path.expanduser('~/Downloads')
+
+    @pyqtProperty(str, constant=True)
+    def first(self):
+        return next((a for a in self.argv if re.match(r'https?://', a)), '')
+
+    @pyqtSlot(result=str)
+    def clipboard(self):
+        """A link somebody just copied, if it points at a file we know."""
+        text = QApplication.clipboard().text().strip()
+        ok = len(text) < 2000 and re.match(r'https?://\S+$', text) and td.platform(text.split('?')[0])
+        return text if ok else ''
+
+    @pyqtSlot(str, str)
+    def search(self, words, system):
+        self.work('search', td.search, words.strip(), system)
+
+    @pyqtSlot(str, str)
+    def files(self, app, system):
+        self.work('files', td.files, app, system)
+
+    @pyqtSlot(str, str, str, result=str)
+    def add(self, url, name, sha):
+        try:
+            job = td.Job(url.strip(), self.folder, name, sha)
+        except ValueError as error:
+            return str(error)
+        self.jobs.insert(0, job)
+        job.start()
+        return ''
+
+    @pyqtSlot(str, str)
+    def act(self, which, what):
+        job = next((j for j in self.jobs if j.id == which), None)
+        if job and what == 'pause':
+            job.pause()
+        elif job and what == 'resume':
+            job.start()
+        elif job and what == 'cancel':
+            job.cancel()
+            self.jobs.remove(job)
+
+    @pyqtSlot(result='QVariant')
+    def list(self):
+        now = [j.view() for j in self.jobs]
+        for job in self.jobs:
+            if job.state == 'done' and job.id not in self.told:
+                self.told.add(job.id)
+                td.remember(job)
+                spawn(['notify-send', '-a', 'Downloader', '-i', 'tern-get', 'Download finished', job.name])
+        paths = {j['path'] for j in now}
+        return now + [h for h in td.history() if h['path'] not in paths]
+
+    @pyqtSlot(str)
+    def openFile(self, path):
+        # everything that installs or runs goes through App Runner, which explains it first
+        runs = td.platform(path) not in ('', 'other') or path.lower().endswith('.jar')
+        spawn(['tern-run', path] if runs else ['xdg-open', path])
+
+    @pyqtSlot(str)
+    def showFile(self, path):
+        spawn(['dolphin', '--select', path])
+
+    @pyqtSlot(str)
+    def forget(self, path):
+        save('downloads.json', [h for h in load('downloads.json', []) if h.get('path') != path])
+        self.jobs = [j for j in self.jobs if j.path != path]
+
+
+if __name__ == '__main__':
+    start(Get, 'get.qml', 'Downloader', 'tern-get', app_id='tern-get')

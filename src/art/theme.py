@@ -147,8 +147,8 @@ def bgfile(r, op, m, P=34, k=0.30, off=8, line=('Text', 0.13), thick=None):
 
 
 for d, op_p, op_d in (
-    ('', 0.72, 0.93),
-    ('translucent/', 0.46, 0.72),
+    ('', 0.84, 0.95),       # no compositor effects: nearly solid
+    ('translucent/', 0.03, 0.03),   # native/glass draws the glass itself
     ('solid/', 0.90, 0.98),
     ('opaque/', 1, 1),
 ):
@@ -352,6 +352,9 @@ shutil.rmtree(J_, ignore_errors=True)
 shutil.copytree(T, J_)
 
 
+PLASTIC = {'': (0.72, 0.93), 'translucent/': (0.46, 0.72)}
+
+
 def stripes(path, op):
     t = open(path).read()
     m = re.search(r'<g id="center"><path d="M([\d.]+) ([\d.]+)H([\d.]+)V([\d.]+)', t)
@@ -367,6 +370,11 @@ def stripes(path, op):
 for d in ('', 'translucent/', 'solid/', 'opaque/'):
     for f in ('widgets/panel-background', 'dialogs/background'):
         q = f'{J_}/{d}{f}.svg'
+        if d in PLASTIC:
+            a = PLASTIC[d][f.startswith('dialogs')]
+            s = open(q).read()
+            i, j = s.index('<g id="topleft">') if '<g id="topleft">' in s else 0, s.index('mask-')
+            open(q, 'w').write(s[:i] + re.sub(r'fill-opacity="(0\.84|0\.95|0\.03)"', f'fill-opacity="{a}"', s[i:j]) + s[j:])
         n = stripes(q, 0.05)
         open(q, 'w').write(n)
 for f in ('metadata.json', 'metadata.desktop'):

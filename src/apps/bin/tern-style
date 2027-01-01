@@ -5,14 +5,14 @@ L=$(python3 -c 'import json,os;print(json.load(open(os.path.expanduser("~/.confi
 case $1 in
   jelly) kw Glass Refraction 0.6; kw Glass Gloss 1.6; kw Decoration Pinstripes true; kw Decoration Metal false; T=tern-jelly ;;
   metal) kw Glass Refraction 0.2; kw Glass Gloss 1.2; kw Decoration Pinstripes false; kw Decoration Metal true; T=tern-jelly ;;
-  glass) kw Glass Refraction 1.0; kw Glass Gloss 0.6; kw Decoration Pinstripes false; kw Decoration Metal false; T=tern ;;
+  glass) kw Glass Refraction 1.0; kw Glass Gloss 0.8; kw Decoration Pinstripes false; kw Decoration Metal false; T=tern ;;
   solid) kw Decoration Pinstripes false; kw Decoration Metal false; T=tern-solid ;;
   *) echo "usage: tern-style jelly|metal|glass|solid"; exit 2 ;;
 esac
 case $1 in jelly | metal) [ "$L" = dock ] && tern-layout --buttons gel || tern-layout --buttons gel-right ;; esac
+case $1 in jelly | metal) kw Glass Plastic true ;; *) kw Glass Plastic false ;; esac
 mkdir -p ~/.config/tern
 echo "{\"style\":\"$1\"}" > ~/.config/tern/style.json
-[ $T = tern ] && [ "$(tern-performance --detect)" != full ] && T=tern-solid
 plasma-apply-desktoptheme $T > /dev/null
 qdbus org.kde.KWin /KWin reconfigure
 for e in ternglass ternrounded; do qdbus org.kde.KWin /Effects org.kde.kwin.Effects.reconfigureEffect $e; done

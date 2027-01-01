@@ -8,6 +8,7 @@ Tile {
 
     signal edited(string text)
 
+    stained: true
     c1: "#f2d7a8"
     c2: "#ecc37d"
     ink: "#3e2c0e"

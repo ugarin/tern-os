@@ -29,12 +29,13 @@ P = {
 
 def apply(m):
     b, r, g, a, i = P[m]
-    st = load('style.json', {}).get('style', 'jelly')
-    th = 'tern-jelly' if st in ('jelly', 'metal') else 'tern-solid' if st == 'solid' or not b else 'tern'
+    st = load('style.json', {}).get('style', 'glass')
+    th = 'tern-jelly' if st in ('jelly', 'metal') else 'tern-solid' if st == 'solid' or m == 'light' else 'tern'
     ch = [
         ('kwinrc', 'Plugins', 'blurEnabled', b),
         ('kwinrc', 'Plugins', 'ternroundedEnabled', r),
         ('kwinrc', 'Plugins', 'ternglassEnabled', b),
+        ('kwinrc', 'Plugins', 'contrastEnabled', b),     # tells Plasma to use its see-through pictures
         ('kwinrc', 'Plugins', 'magiclampEnabled', g),
         ('kwinrc', 'Plugins', 'kwin4_effect_squashEnabled', not g),
         ('kdeglobals', 'KDE', 'AnimationDurationFactor', a),
@@ -43,7 +44,7 @@ def apply(m):
     ]
     for c in ch:
         kwrite(*c)
-    for e, on in (('blur', b), ('ternglass', b), ('ternrounded', r), ('magiclamp', g)):
+    for e, on in (('blur', b), ('contrast', b), ('ternglass', b), ('ternrounded', r), ('magiclamp', g)):
         run(
             [
                 'qdbus',

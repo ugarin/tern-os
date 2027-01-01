@@ -12,7 +12,7 @@ static const char* SRC = R"(
 uniform sampler2D sampler;
 uniform vec4 box;     // shape rect inside the captured area: x,y,w,h (px, y down)
 uniform vec4 cap;     // captured size w,h ; corner radius ; strength
-uniform vec4 look;    // gloss, tint, edge mask (0 = floating, 1 = top bar), unused
+uniform vec4 look;    // gloss, tint, edge mask (0 = floating, 1 = top bar), tint brightness
 varying vec2 texcoord0;
 float sdf(vec2 p, vec2 h, float r) { vec2 q = abs(p) - h + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
 vec3 back(vec2 p) { vec2 u = clamp(p / cap.xy, vec2(0.002), vec2(0.998)); return texture2D(sampler, vec2(u.x, 1.0 - u.y)).rgb; }
@@ -22,16 +22,22 @@ void main() {
     float d = sdf(p, h, r); if (d > 0.5) discard;
     vec2 e = vec2(1.0, 0.0);
     vec2 n = normalize(vec2(sdf(p + e.xy, h, r) - sdf(p - e.xy, h, r), sdf(p + e.yx, h, r) - sdf(p - e.yx, h, r)) + 1e-5);
-    float zone = min(20.0, min(h.x, h.y)), t = clamp(1.0 + d / zone, 0.0, 1.0), bend = t * t * t * 26.0 * cap.w;
-    vec3 col = vec3(back(px - n * bend * 1.10).r, back(px - n * bend).g, back(px - n * bend * 0.90).b);
-    float g = dot(col, vec3(0.3, 0.59, 0.11)); col = mix(vec3(g), col, 1.35);           // vivid, like coloured light through glass
-    col = mix(col, vec3(1.0), look.y);
+    // the edge is a quarter-round lens: flat in the middle, steep at the rim
+    float zone = min(30.0, min(h.x, h.y) * 0.9), t = clamp(1.0 + d / zone, 0.0, 1.0);
+    float bend = (1.0 - sqrt(max(1.0 - t * t, 0.0))) * 46.0 * cap.w, split = 0.07 + 0.07 * t;
+    vec3 col = vec3(back(px - n * bend * (1.0 + split)).r, back(px - n * bend).g, back(px - n * bend * (1.0 - split)).b);
+    float lum = dot(col, vec3(0.3, 0.59, 0.11));
+    col = mix(vec3(lum), col, 1.45);                                                    // colour pools inside the glass
+    vec3 base = vec3(look.w);
+    col = mix(col, base, look.y * (1.0 - 0.45 * t));                                    // tint, thinner towards the rim
     float y = (px.y - box.y) / box.w;
-    col += look.x * 0.20 * smoothstep(0.52, 0.0, y) * (1.0 - 0.5 * t);                   // soft gloss on the upper half
+    col += look.x * 0.16 * smoothstep(0.55, 0.0, y) * (1.0 - 0.6 * t);                  // light from above
     vec2 L = normalize(vec2(-0.55, -0.85)); float s = dot(n, L);
-    float rim = smoothstep(-2.6, -0.6, d) * smoothstep(0.6, -0.4, d);
-    col += rim * (0.62 * pow(max(s, 0.0), 1.5) + 0.34 * pow(max(-s, 0.0), 2.0) + 0.10);
-    col += t * t * 0.07;
+    float rim = smoothstep(-1.9, -0.5, d) * smoothstep(0.6, -0.4, d);                   // a hair-thin bright line
+    float halo = smoothstep(-9.0, -1.0, d) * smoothstep(0.5, -0.5, d);                  // and the glow just inside it
+    float hit = pow(max(s, 0.0), 1.6) + 0.75 * pow(max(-s, 0.0), 2.4);
+    col += rim * (0.85 * hit + 0.16) + halo * 0.16 * hit;
+    col -= (1.0 - hit) * halo * 0.07;                                                   // the unlit sides fall off a little
     float a = clamp(0.5 - d, 0.0, 1.0);
     gl_FragColor = vec4(min(col, 1.0) * a, a);
 }
@@ -91,6 +97,11 @@ public:
         auto g = c->group("Glass");
         m_strength = g.readEntry("Refraction", 1.0);
         m_gloss = g.readEntry("Gloss", 0.6);
+        m_tint = g.readEntry("Tint", 0.35);
+        m_bare = g.readEntry("Plastic", false);
+        auto k = KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
+        k->reparseConfiguration();
+        m_dark = k->group("Colors:Window").readEntry("BackgroundNormal", QColor(240, 240, 240)).lightness() < 128;
         effects->addRepaintFull();
     }
     int requestedEffectChainPosition() const override
@@ -166,7 +177,7 @@ private:
         glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, int((cap.x() - vp.x()) * sc),
             int((vp.y() + vp.height() - cap.y() - cap.height()) * sc), px.width(), px.height());
         const bool bar = w->isDock() && box.width() >= vp.width() - 4;
-        const float rad = bar ? 0 : (w->isDock() ? qMin(20.f, box.height() / 2.f) : w->isTooltip() ? 11 : 16);
+        const float rad = bar ? 0 : (w->isDock() ? qMin(20.f, box.height() / 2.f) : w->isTooltip() ? 11 : 22);
         ShaderBinder b(m_shader.get());
         QMatrix4x4 mvp = data.projectionMatrix();
         m_shader->setUniform(GLShader::ModelViewProjectionMatrix, mvp);
@@ -175,7 +186,9 @@ private:
         m_shader->setUniform(m_cap, QVector4D(cap.width(), cap.height(), rad, m_strength * (bar ? .5 : 1)));
         m_shader->setUniform(m_look,
             QVector4D(
-                bar ? 0.f : m_gloss * (w->isDock() && box.height() < 48 ? .45f : 1.f), .03, bar ? 1 : 0, 0));
+                bar ? 0.f : m_gloss * (w->isDock() && box.height() < 48 ? .45f : 1.f), m_bare ? .03f : w->isDock() ? .04f + .86f * m_tint : .30f + .66f * m_tint, // menus hold text, so they start milkier
+               
+                bar ? 1 : 0, m_dark ? .13f : .97f));
         const float x1 = cap.x() * sc, y1 = cap.y() * sc, x2 = x1 + px.width(), y2 = y1 + px.height();
         QVector<float> v { x1, y1, x2, y1, x1, y2, x2, y1, x2, y2, x1, y2 },
             t { 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1 };
@@ -197,7 +210,8 @@ private:
     bool m_ok = false, m_busy = false;
     int m_box = -1, m_cap = -1, m_look = -1;
     xcb_atom_t m_atom = 0;
-    float m_strength = 1, m_gloss = .6;
+    float m_strength = 1, m_gloss = .6, m_tint = .35;
+    bool m_dark = false, m_bare = false; // bare: the theme brings its own colour (jelly, metal)
     QHash<EffectWindow*, QRect> m_shape;
 };
 KWIN_EFFECT_FACTORY_SUPPORTED(GlassEffect, "metadata.json", return GlassEffect::supported();)

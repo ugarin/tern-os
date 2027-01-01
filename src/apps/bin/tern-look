@@ -46,5 +46,6 @@ if [ $o != $D ]; then
       });
     })' > /dev/null 2>&1
 fi
+qdbus org.kde.KWin /Effects org.kde.kwin.Effects.reconfigureEffect ternglass > /dev/null 2>&1
 gsettings set org.gnome.desktop.interface color-scheme $([ $D = 1 ] && echo prefer-dark || echo prefer-light) 2> /dev/null
 exit 0

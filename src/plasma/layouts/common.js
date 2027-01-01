@@ -24,6 +24,7 @@ var PINS = [
   "applications:tern-tv.desktop",
   "applications:tern-notes.desktop",
   "applications:org.kde.discover.desktop",
+  "applications:tern-get.desktop",
   "applications:org.kde.konsole.desktop",
   "applications:tern-settings.desktop",
 ];

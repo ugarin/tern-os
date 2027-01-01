@@ -12,6 +12,7 @@ Tile {
 
     signal clicked()
 
+    stained: true
     c1: glass ? Qt.rgba(1, 1, 1, 0.2) : !day ? "#314651" : code > 48 ? "#7e95a0" : code > 2 ? "#77a3b9" : "#58a8d0"
     c2: glass ? Qt.rgba(1, 1, 1, 0.12) : !day ? "#152128" : code > 48 ? "#536770" : code > 2 ? "#5a859a" : "#4390b7"
     ink: "white"

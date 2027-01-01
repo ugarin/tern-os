@@ -73,7 +73,7 @@ chroot $R setfacl -d -m g:family:rwx /home/Shared || true
 ln -sfn /home/Shared $R/etc/skel/Shared
 for x in Desktop Documents Downloads Music Pictures Videos Games; do mkdir -p $R/etc/skel/$x; done
 rm -f $R/etc/skel/Desktop/*.desktop
-for x in firefox org.kde.dolphin tern-maps org.kde.gwenview tern-camera tern-tv audacious org.kde.kpat org.kde.discover tern-run tern-toolbox tern-settings; do install -m755 $R/usr/share/applications/$x.desktop $R/etc/skel/Desktop/; done
+for x in firefox org.kde.dolphin tern-get tern-maps org.kde.gwenview tern-camera tern-tv audacious org.kde.kpat org.kde.discover tern-run tern-toolbox tern-settings; do install -m755 $R/usr/share/applications/$x.desktop $R/etc/skel/Desktop/; done
 cp -r $S/../skel/. $R/etc/skel/
 printf '[Desktop Entry]\nIcon=folder-games\n' > $R/etc/skel/Games/.directory
 sed -i 's/^# auth    sufficient      pam_succeed_if.so user ingroup nopasswdlogin/auth    sufficient      pam_succeed_if.so user ingroup nopasswdlogin/' $R/etc/pam.d/sddm

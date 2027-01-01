@@ -886,6 +886,7 @@ add(
 )
 
 
+add('tern-get', app('#4fb06a', '#17763a', dual(pa('M52 28h24v26h16L64 82 36 54h16z') + st('M34 78v8q0 8 8 8h44q8 0 8-8v-8', W, 8))))
 card = lambda x, y, a, c, m: f'<g transform="rotate({a} {x+18} {y+26})">{rr(x, y, 37, 53, 5, W, 'stroke="#7c8a94" stroke-width="1.4"')}{pa(m, c, f'transform="translate({x+18.5} {y+27})"')}</g>'
 HEART = 'M0 11C-16-1-11-12-5-12-2-12 0-9 0-7 0-9 2-12 5-12 11-12 16-1 0 11z'
 SPADE = 'M0-13C14-2 12 7 6 7 3 7 1 5 1 4L4 12H-4L-1 4C-1 5-3 7-6 7-12 7-14-2 0-13z'

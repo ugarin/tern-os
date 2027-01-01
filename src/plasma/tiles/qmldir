@@ -14,3 +14,4 @@ WeatherData 1.0 WeatherData.qml
 WeatherMini 1.0 WeatherMini.qml
 WeatherTile 1.0 WeatherTile.qml
 SlidersTile 1.0 SlidersTile.qml
+GlassPane 1.0 GlassPane.qml

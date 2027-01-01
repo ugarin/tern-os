@@ -193,8 +193,9 @@ class Settings(PcSettings):
     @pyqtSlot(result='QVariant')
     def style(self):
         return {
-            'style': load('style.json', {}).get('style', 'jelly'),
+            'style': load('style.json', {}).get('style', 'glass'),
             'bend': float(kread('ternrc', 'Glass', 'Refraction', '1.0') or 1),
+            'tint': float(kread('ternrc', 'Glass', 'Tint', '0.35') or 0.35),
             'gloss': float(kread('ternrc', 'Glass', 'Gloss', '0.6') or 0.6),
             'radius': float(kread('ternrc', 'Decoration', 'Radius', '12') or 12),
         }
@@ -209,9 +210,16 @@ class Settings(PcSettings):
         g, key = {
             'bend': ('Glass', 'Refraction'),
             'gloss': ('Glass', 'Gloss'),
+            'tint': ('Glass', 'Tint'),
             'radius': ('Decoration', 'Radius'),
         }[k]
         kwrite('ternrc', g, key, round(v, 2))
+        if k == 'tint':     # desktop widgets watch this folder, the file name is the value
+            d = os.path.expanduser('~/.config/tern/tint')
+            os.makedirs(d, exist_ok=True)
+            for old in os.listdir(d):
+                os.unlink(os.path.join(d, old))
+            open(os.path.join(d, str(round(v * 100))), 'w').close()
         for e in ('ternglass', 'ternrounded'):
             spawn(['qdbus', 'org.kde.KWin', '/Effects', 'org.kde.kwin.Effects.reconfigureEffect', e])
 

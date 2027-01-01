@@ -32,7 +32,7 @@ Win {
     property var bi: be.items()
     // a row with an empty page name leaves a gap between groups
     readonly property var nav: [["home", "Overview", "computer"], [""], ["wifi", "Wi-Fi and network", "tern-network"], ["bluetooth", "Bluetooth", "tern-bluetooth"], ["sound", "Sound", "tern-sound"], ["display", "Display", "tern-display"], ["power", "Battery and power", "tern-power"], ["input", "Mouse and keyboard", "tern-mouse"], ["devices", "Printers and phone", "tern-printer"], [""], ["look", "Appearance", "kolourpaint"], ["bar", "Dock and taskbar", "tern-apps"], ["widgets", "Widgets", "tern-widgets"], ["saver", "Screen saver", "tern-saver"], [""], ["users", "Family and users", "tern-users"], ["region", "Language and time", "tern-calendar"], ["access", "Accessibility", "tern-about"], ["apps", "Apps and defaults", "plasmadiscover"], [""], ["updates", "Updates and drivers", "tern-updates"], ["storage", "Storage and backup", "org.kde.partitionmanager"], ["security", "Security", "tern-firewall"], ["perf", "Performance", "tern-performance"], ["fix", "Fix problems", "tern-toolbox"], ["about", "About", "tern-help"]]
-    readonly property var index: [["Dark mode", "look", "theme night"], ["Accent colour", "look", "color"], ["Liquid glass or jelly style", "look", "retro glossy material theme gloss"], ["Control Center on the bar", "bar", "music weather"], ["Wallpaper", "look", "background picture"], ["Layout: dock or taskbar", "bar", "taskbar dock"], ["Dock size", "bar", "taskbar height"], ["Hide the taskbar", "bar", "autohide"], ["Window buttons", "bar", "close minimise left right"], ["Desktop widgets", "widgets", "home screen"], ["Lock screen widgets", "widgets", "clock"], ["Weather city", "widgets", "location"], ["Add a person", "users", "family account child"], ["Guest account", "users", ""], ["Change password", "users", ""], ["Wi-Fi", "wifi", "internet network wireless password"], ["Hotspot", "wifi", "share internet tether"], ["VPN", "wifi", "openvpn wireguard"], ["Bluetooth", "bluetooth", "headphones pair controller"], ["Volume", "sound", "loud speaker audio"], ["Microphone", "sound", "input mic"], ["Brightness", "display", "screen dim light"], ["Resolution", "display", "screen monitor"], ["Refresh rate", "display", "hz"], ["Text and button size", "display", "scale zoom dpi"], ["Night light", "display", "blue warm"], ["Printers", "kcm_printer_manager", "scanner"], ["Keyboard languages", "input", "layout serbian cyrillic"], ["Mouse speed", "input", "pointer scroll"], ["Touchpad", "input", "tap"], ["Sleep and screen off", "power", "battery idle"], ["Power mode", "power", "fast saver"], ["Language", "region", "translation srpski"], ["Date and time", "region", "clock timezone"], ["Notifications", "kcm_notifications", "alerts do not disturb"], ["Default apps", "kcm_componentchooser", "browser"], ["Apps that start with the PC", "kcm_autostart", "startup"], ["Keyboard shortcuts", "kcm_keys", "hotkeys"], ["Screen reader", "access", "blind voice"], ["Magnifier", "access", "zoom"], ["On-screen keyboard", "access", "touch"], ["Screen time", "users", "parental limits kids"], ["Updates", "updates", "upgrade"], ["Drivers", "updates", "nvidia graphics"], ["Free up space", "storage", "disk clean trash"], ["Back up files", "storage", "backup copy"], ["Restore points", "fix", "undo timeshift"], ["No sound", "fix", "repair"], ["No internet", "fix", "repair"], ["Firewall", "security", ""], ["Fingerprint", "kcm_users", "login"], ["Virtual desktops", "kcm_kwin_virtualdesktops", "workspaces"], ["Screen edges", "kcm_kwinscreenedges", "hot corners"], ["Screen saver", "saver", "pipes toasters"], ["AI and Claude", "apps", "artificial intelligence chatbot"], ["Brushed metal", "look", "material pinstripes aqua"], ["Speed", "perf", "slow fast"]]
+    readonly property var index: [["Dark mode", "look", "theme night"], ["Accent colour", "look", "color"], ["Clear or tinted glass", "look", "transparent opacity liquid readability"], ["Liquid glass or jelly style", "look", "retro glossy material theme gloss"], ["Control Center on the bar", "bar", "music weather"], ["Wallpaper", "look", "background picture"], ["Layout: dock or taskbar", "bar", "taskbar dock"], ["Dock size", "bar", "taskbar height"], ["Hide the taskbar", "bar", "autohide"], ["Window buttons", "bar", "close minimise left right"], ["Desktop widgets", "widgets", "home screen"], ["Lock screen widgets", "widgets", "clock"], ["Weather city", "widgets", "location"], ["Add a person", "users", "family account child"], ["Guest account", "users", ""], ["Change password", "users", ""], ["Wi-Fi", "wifi", "internet network wireless password"], ["Hotspot", "wifi", "share internet tether"], ["VPN", "wifi", "openvpn wireguard"], ["Bluetooth", "bluetooth", "headphones pair controller"], ["Volume", "sound", "loud speaker audio"], ["Microphone", "sound", "input mic"], ["Brightness", "display", "screen dim light"], ["Resolution", "display", "screen monitor"], ["Refresh rate", "display", "hz"], ["Text and button size", "display", "scale zoom dpi"], ["Night light", "display", "blue warm"], ["Printers", "kcm_printer_manager", "scanner"], ["Keyboard languages", "input", "layout serbian cyrillic"], ["Mouse speed", "input", "pointer scroll"], ["Touchpad", "input", "tap"], ["Sleep and screen off", "power", "battery idle"], ["Power mode", "power", "fast saver"], ["Language", "region", "translation srpski"], ["Date and time", "region", "clock timezone"], ["Notifications", "kcm_notifications", "alerts do not disturb"], ["Default apps", "kcm_componentchooser", "browser"], ["Apps that start with the PC", "kcm_autostart", "startup"], ["Keyboard shortcuts", "kcm_keys", "hotkeys"], ["Screen reader", "access", "blind voice"], ["Magnifier", "access", "zoom"], ["On-screen keyboard", "access", "touch"], ["Screen time", "users", "parental limits kids"], ["Updates", "updates", "upgrade"], ["Drivers", "updates", "nvidia graphics"], ["Free up space", "storage", "disk clean trash"], ["Back up files", "storage", "backup copy"], ["Restore points", "fix", "undo timeshift"], ["No sound", "fix", "repair"], ["No internet", "fix", "repair"], ["Firewall", "security", ""], ["Fingerprint", "kcm_users", "login"], ["Virtual desktops", "kcm_kwin_virtualdesktops", "workspaces"], ["Screen edges", "kcm_kwinscreenedges", "hot corners"], ["Screen saver", "saver", "pipes toasters"], ["AI and Claude", "apps", "artificial intelligence chatbot"], ["Brushed metal", "look", "material pinstripes aqua"], ["Speed", "perf", "slow fast"]]
 
     function refreshUsers() {
         users = be.users();
@@ -547,7 +547,7 @@ Win {
                     width: parent.width
 
                     Repeater {
-                        model: [["jelly", "Jelly", "Pinstripes and gel buttons", "TernFlow"], ["metal", "Brushed metal", "Like the good hi-fi", "TernDeep"], ["glass", "Liquid glass", "Bends the light behind it", "TernDay"], ["solid", "Solid", "Plain and quickest", "TernMist"]]
+                        model: [["glass", "Liquid glass", "Bends the light behind it", "TernDay"], ["jelly", "Jelly", "Pinstripes and gel buttons", "TernFlow"], ["metal", "Brushed metal", "Like the good hi-fi", "TernDeep"], ["solid", "Solid", "Plain and quickest", "TernMist"]]
 
                         Rectangle {
                             width: (parent.width - 42) / 4
@@ -570,9 +570,9 @@ Win {
                                     width: parent.width * 0.76
                                     height: 44
                                     radius: 8
-                                    color: ["#e6f4f7fa", "#c3c8cc", "#40ffffff", "#fcfdfd"][index]
+                                    color: ["#40ffffff", "#e6f4f7fa", "#c3c8cc", "#fcfdfd"][index]
                                     border.width: 1
-                                    border.color: index === 2 ? "#d9ffffff" : "#66000000"
+                                    border.color: index === 0 ? "#d9ffffff" : "#66000000"
                                     clip: true
 
                                     Rectangle {
@@ -583,7 +583,7 @@ Win {
                                         height: 17
                                         radius: 7
                                         color: "white"
-                                        opacity: [0.85, 0.35, 0.28][index] || 0
+                                        opacity: [0.28, 0.85, 0.35][index] || 0
                                     }
 
                                     Row {
@@ -646,6 +646,43 @@ Win {
                                 }
                             }
 
+                        }
+
+                    }
+
+                }
+
+                Rw {
+                    visible: w.sty.style === "glass"
+                    title: "Glass"
+                    sub: "How much of the picture shows through bars, menus and widgets"
+
+                    Row {
+                        spacing: 8
+
+                        Tx {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "Clear"
+                            color: Th.dim
+                            font.pixelSize: 12
+                        }
+
+                        Sld {
+                            from: 0
+                            to: 1
+                            value: w.sty.tint === undefined ? 0.35 : w.sty.tint
+                            onPressedChanged: {
+                                if (!pressed) {
+                                    be.setGlass("tint", value);
+                                }
+                            }
+                        }
+
+                        Tx {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "Tinted"
+                            color: Th.dim
+                            font.pixelSize: 12
                         }
 
                     }

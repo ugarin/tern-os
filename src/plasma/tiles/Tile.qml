@@ -1,10 +1,17 @@
 import QtQuick 2.15
+import Qt.labs.folderlistmodel 2.15
+import Qt.labs.platform 1.1 as Platform
 import org.kde.plasma.core 2.0 as PlasmaCore
 
 Item {
     id: tile
 
     property bool flat: false
+    // real glass when the desktop theme is the glass one and the screen is drawn by the graphics card
+    readonly property bool clear: !glass && !flat && PlasmaCore.Theme.themeName === "tern" && GraphicsInfo.api === GraphicsInfo.OpenGL && PlasmaCore.Units.longDuration >= 150 && paper !== null
+    property Item paper: null // the wallpaper behind us
+    property real tint: 0.35
+    property bool stained: false // stained glass: uses c2 and never gets fully clear
     property bool glass: false // lock screen look
     property color c1: glass ? Qt.rgba(1, 1, 1, 0.2) : Qt.rgba(PlasmaCore.Theme.backgroundColor.r, PlasmaCore.Theme.backgroundColor.g, PlasmaCore.Theme.backgroundColor.b, 0.9)
     property color c2: glass ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(PlasmaCore.Theme.backgroundColor.r, PlasmaCore.Theme.backgroundColor.g, PlasmaCore.Theme.backgroundColor.b, 0.82)
@@ -17,11 +24,24 @@ Item {
     readonly property bool wide: width > height * 1.45
     default property alias content: inner.data
     property int delay: 0
+    readonly property real round: (clear ? 26 : 12) * u
     readonly property bool lively: PlasmaCore.Units.longDuration >= 130 && !flat
     property real base: 1
 
     scale: base * (hov.hovered && lively ? 1.022 : 1)
+    function findPaper() {
+        for (var p = tile.parent; p; p = p.parent) {
+            for (var i = 0; i < p.children.length; ++i) {
+                if (String(p.children[i]).indexOf("WallpaperInterface") === 0) {
+                    paper = p.children[i];
+                    return;
+                }
+            }
+        }
+    }
+
     Component.onCompleted: {
+        findPaper();
         if (lively) {
             opacity = delay ? 0 : 1;
             intro.start();
@@ -61,6 +81,32 @@ Item {
 
     }
 
+    Repeater { // the Control Panel leaves the tint as a file name here
+        delegate: Item {
+            readonly property string value: fileName
+
+            onValueChanged: tile.tint = Number(value) / 100
+            Component.onCompleted: tile.tint = Number(value) / 100
+        }
+
+        model: FolderListModel {
+            folder: tile.glass ? "" : Platform.StandardPaths.writableLocation(Platform.StandardPaths.GenericConfigLocation) + "/tern/tint"
+            showDirs: false
+        }
+    }
+
+    Timer { // the wallpaper can arrive after the widgets at login
+        property int tries: 0
+
+        interval: 700
+        repeat: true
+        running: !tile.glass && !tile.paper && tries < 6
+        onTriggered: {
+            ++tries;
+            tile.findPaper();
+        }
+    }
+
     // cheap soft shadow, no shaders needed
     Repeater {
         model: tile.glass || tile.flat ? 0 : 5
@@ -70,15 +116,27 @@ Item {
             anchors.margins: -index * 1.6
             anchors.topMargin: -index * 1.1 + 2
             anchors.bottomMargin: -index * 2.2 - 2
-            radius: 12 * tile.u + index * 1.6
+            radius: tile.round + index * 1.6
             color: Qt.rgba(0, 0, 0, 0.028)
         }
 
     }
 
-    Rectangle {
+    Loader {
         anchors.fill: parent
-        radius: 12 * tile.u
+        active: tile.clear
+        sourceComponent: GlassPane {
+            paper: tile.paper
+            corner: tile.round
+            milkiness: tile.stained ? 0.62 + 0.38 * tile.tint : tile.tint
+            base: tile.stained ? tile.c2 : PlasmaCore.Theme.backgroundColor.hslLightness < 0.5 ? "#1f2124" : "#f7f8f8"
+        }
+    }
+
+    Rectangle {
+        visible: !tile.clear
+        anchors.fill: parent
+        radius: tile.round
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.1)
 
@@ -98,7 +156,7 @@ Item {
     }
 
     Rectangle {     // light from above
-        visible: !tile.flat
+        visible: !tile.flat && !tile.clear
         x: 3
         y: 2
         width: parent.width - 6
@@ -121,12 +179,13 @@ Item {
     Canvas {
         id: rim
 
+        visible: !tile.clear
         anchors.fill: parent
         antialiasing: true
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
         onPaint: {
-            var c = getContext("2d"), r = 12 * tile.u, g = c.createLinearGradient(0, 0, width, height);
+            var c = getContext("2d"), r = tile.round, g = c.createLinearGradient(0, 0, width, height);
             c.reset();
             g.addColorStop(0, "rgba(255,255,255,.85)");
             g.addColorStop(0.35, "rgba(255,255,255,.12)");

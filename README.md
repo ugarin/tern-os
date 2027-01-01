@@ -2,14 +2,15 @@
 
 A desktop system for the family PC. It is Linux underneath (Ubuntu 24.04), with its own look, its own apps and a Control Panel that tries to answer questions in plain words.
 
-Glossy icons, gel buttons, pinstripes, a start-up chime and a proper screen saver. It looks the way computers looked when they were fun, and runs current software underneath.
+Glass bars and menus that bend the picture behind them, glossy icons, gel buttons, a start-up chime and a proper screen saver. It looks the way computers looked when they were fun, and runs current software underneath.
 
 ![Desktop](screenshots/desktop.png)
 
 | | |
 | --- | --- |
 | ![Control Panel](screenshots/control-panel.png) | ![Control Center](screenshots/control-center.png) |
-| ![Jukebox](screenshots/jukebox.png) | ![Dark mode](screenshots/dark.png) |
+| ![Downloader](screenshots/downloader.png) | ![Jukebox](screenshots/jukebox.png) |
+| ![Dark mode](screenshots/dark.png) | ![Sign in](screenshots/sign-in.png) |
 
 The name is the bird. Arctic terns fly pole to pole every year, and they do it without fuss.
 
@@ -31,11 +32,13 @@ You need a 64-bit PC with 2 GB of memory (4 is better) and 16 GB of storage.
 | `.deb` `.rpm` `.AppImage` `.flatpak` `.jar` `.sh` | Installs or runs |
 | `.app` `.dmg` `.pkg` | Unpacks. Running needs Darling, which is young: command-line tools mostly work, windowed apps mostly don't, Apple Silicon apps never do. |
 | `.ipa` | **Does not run.** iPhone apps need an iPhone. You can look inside one, or install it on a connected device if it is signed for that device. |
-| `.apk` | Installs on a connected Android phone |
+| `.apk` | Installs on a connected Android phone. Does not run on the PC. |
+
+**Downloader** fetches any of these. Paste a link, or search for an app by name: it looks through GitHub releases and F-Droid, where developers publish their own files. It pauses, resumes and checks the checksum when the developer gives one.
 
 ## What's in it
 
-- A dock, a centred taskbar or a classic one. Light and dark. Jelly, brushed metal, liquid glass or solid.
+- A dock, a centred taskbar or a classic one. Light and dark. Liquid glass with a clear-to-tinted slider, or jelly, brushed metal or solid.
 - Widgets for the desktop, the bar and the lock screen
 - Control Center with volume, brightness, Wi-Fi, focus and the rest
 - Control Panel: Wi-Fi, hotspot and VPN, Bluetooth, sound per app, displays, battery, updates and drivers, backup, accessibility, and a page that fixes the usual problems
