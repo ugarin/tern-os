@@ -30,7 +30,9 @@ Presentation {
         }
 
         Column {
-            anchors.centerIn: parent
+            // near the top, clear of the sun and the hills
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 46
             spacing: 10
 
             Text {
@@ -62,7 +64,9 @@ Presentation {
         }
 
         Column {
-            anchors.centerIn: parent
+            // near the top, clear of the sun and the hills
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 46
             spacing: 10
 
             Text {
@@ -94,7 +98,9 @@ Presentation {
         }
 
         Column {
-            anchors.centerIn: parent
+            // near the top, clear of the sun and the hills
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 46
             spacing: 10
 
             Text {

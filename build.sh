@@ -26,7 +26,7 @@ printf 'Package: snapd\nPin: release *\nPin-Priority: -1\n' > $R/etc/apt/prefere
 cp -L /etc/resolv.conf $R/etc/resolv.conf
 in_root() { chroot $R /usr/bin/env -i HOME=/root PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive "$@"; }
 for m in proc sys dev dev/pts; do mountpoint -q $R/$m || mount --bind /$m $R/$m; done
-trap 'for m in dev/pts dev sys proc; do umount -l $R/$m 2>/dev/null; done' EXIT
+trap 'for m in dev/pts dev sys proc; do umount -l $R/$m 2> /dev/null || true; done' EXIT
 in_root dpkg --add-architecture i386
 in_root apt-get update
 in_root apt-get install -y --no-install-recommends $(tr '\n' ' ' < src/packages.txt)
@@ -44,3 +44,4 @@ in_root apt-get install -y --no-install-recommends --allow-downgrades firefox th
 rm -f $R/etc/apt/sources.list.d/jammy-mail.list $R/etc/apt/preferences.d/jammy-mail
 src/install.sh $R $W/native
 src/build-iso.sh $R release/tern-os-$VERSION-amd64.iso
+ls -l release; [ "$(stat -c %s release/tern-os-$VERSION-amd64.iso)" -lt 2147483648 ] || echo "WARNING: too big for a GitHub release (2 GB limit)"
