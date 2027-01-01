@@ -10,7 +10,7 @@ W=$PWD/work
 R=$W/rootfs
 mkdir -p $W release
 apt-get update
-apt-get install -y debootstrap squashfs-tools xorriso mtools dosfstools grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed grub-common librsvg2-bin imagemagick python3-numpy python3-pil \
+apt-get install -y debootstrap squashfs-tools xorriso mtools dosfstools grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed grub-common librsvg2-bin imagemagick ffmpeg python3-numpy python3-pil \
   kwin-dev libkdecorations2-dev extra-cmake-modules cmake g++ libkf5coreaddons-dev libkf5config-dev libkf5windowsystem-dev libqt5x11extras5-dev libepoxy-dev
 cmake -S src/native -B $W/native -DCMAKE_INSTALL_PREFIX=/usr -DKDE_INSTALL_USE_QT_SYS_PATHS=ON
 make -C $W/native -j"$(nproc)"
