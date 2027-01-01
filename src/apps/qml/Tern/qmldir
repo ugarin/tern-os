@@ -1,0 +1,18 @@
+module Tern
+singleton Th 1.0 Th.qml
+Bar 1.0 Bar.qml
+Btn 1.0 Btn.qml
+Card 1.0 Card.qml
+Drop 1.0 Drop.qml
+Fld 1.0 Fld.qml
+Ic 1.0 Ic.qml
+Page 1.0 Page.qml
+Rw 1.0 Rw.qml
+Seg 1.0 Seg.qml
+Sld 1.0 Sld.qml
+Spin 1.0 Spin.qml
+Sw 1.0 Sw.qml
+Toast 1.0 Toast.qml
+Tx 1.0 Tx.qml
+Win 1.0 Win.qml
+Sky 1.0 Sky.qml

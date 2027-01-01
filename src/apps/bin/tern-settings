@@ -1,0 +1,140 @@
+#!/usr/bin/python3
+import os, sys, glob, re, shutil, subprocess, pwd, grp, urllib.request, urllib.parse
+sys.path.insert(0, os.environ.get('TERN_SHARE', '/usr/share/tern') + '/apps/lib')
+from ternlib import *
+ADM = ['pkexec', '/usr/libexec/tern-admin']
+ACCENTS = ['#4f74ff', '#8b5cf6', '#ec4899', '#ff6f59', '#f08c1a', '#1fa552', '#12a6b8', '#6b7488']
+W = {'weather': 'Weather', 'clock': 'Clock', 'calendar': 'Calendar', 'system': 'System rings', 'music': 'Now playing', 'photos': 'Photos', 'notes': 'Sticky note'}
+def js(code): return run(['qdbus', 'org.kde.plasmashell', '/PlasmaShell', 'org.kde.PlasmaShell.evaluateScript', code], 25)
+class Settings(Backend):
+    changed = pyqtSignal()
+    def __init__(self, argv): super().__init__(); self.page = argv[0] if argv else 'home'
+    @pyqtProperty(str, constant=True)
+    def first(self): return self.page
+    @pyqtProperty('QVariant', constant=True)
+    def accents(self): return ACCENTS
+    # --- overview
+    @pyqtSlot()
+    def loadInfo(self): self.work('info', self._info)
+    def _info(self):
+        m = dict(re.findall(r'^(\w+):\s+(\d+)', open('/proc/meminfo').read(), re.M)); cpu = re.search(r'model name\s*:\s*(.*)', open('/proc/cpuinfo').read()); d = shutil.disk_usage('/')
+        g = run("lspci | grep -iE 'vga|3d|display' | sed 's/.*: //' | head -1", 5)[1]; o = dict(re.findall(r'^(\w+)="?([^"\n]*)', open('/etc/os-release').read(), re.M))
+        up = float(open('/proc/uptime').read().split()[0]); tot, av = int(m['MemTotal']) * 1024, int(m['MemAvailable']) * 1024
+        clean = lambda s: re.sub(r'\((R|TM|tm|r)\)|CPU|Processor|\s@.*', '', s).strip()
+        return {'cpu': clean(cpu[1]) if cpu else 'Unknown', 'cores': os.cpu_count(), 'gpu': g or 'Virtual display', 'ram': tot / 2**30, 'ramUsed': (tot - av) / 2**30, 'disk': d.total / 1e9, 'diskUsed': (d.total - d.free) / 1e9, 'os': o.get('PRETTY_NAME', 'Tern OS'), 'kernel': os.uname().release, 'host': os.uname().nodename, 'up': f'{int(up // 3600)} h {int(up % 3600 // 60)} min', 'firefox': run(['firefox', '--version'], 10)[1].replace('Mozilla Firefox ', ''), 'wine': run(['wine', '--version'], 10)[1].split(' ')[0].replace('wine-', '')}
+    # --- look
+    @pyqtSlot(result='QVariant')
+    def look(self):
+        d = kread('kdeglobals', 'General', 'ColorScheme', 'TernLight') == 'TernDark'; wl = []
+        for f in sorted(glob.glob('/usr/share/wallpapers/Tern*/contents/screenshot.jpg')): wl.append({'id': f.split('/')[4], 'thumb': 'file://' + f})
+        return {'dark': d, 'accent': kread('kdeglobals', 'General', 'TernAccent', ACCENTS[0]), 'layout': load('layout.json', {}).get('layout', 'dock'), 'walls': wl, 'icons': int(kread('kdeglobals', 'KDE', 'AnimationDurationFactor', '0.85') == '0')}
+    @pyqtSlot(bool)
+    def setDark(self, v): self.work('look', self._dark, v)
+    def _dark(self, v, accent=None):
+        run(['tern-look', 'dark' if v else 'light'] + ([accent] if accent else []), 60); self.changed.emit(); return {'ok': True}
+    @pyqtSlot(str)
+    def setAccent(self, c):
+        if c in ACCENTS: self.work('look', self._dark, kread('kdeglobals', 'General', 'ColorScheme', 'TernLight') == 'TernDark', c)
+    @pyqtSlot(str)
+    def setWall(self, w):
+        p = w if w.startswith('/') else '/usr/share/wallpapers/' + w
+        if os.path.exists(p): self.work('wall', lambda: {'ok': js('var a=desktops();for(var i=0;i<a.length;i++){a[i].wallpaperPlugin="org.kde.image";a[i].currentConfigGroup=["Wallpaper","org.kde.image","General"];a[i].writeConfig("Image",%s)}' % json.dumps('file://' + p))[0] == 0, 'msg': 'Wallpaper changed'})
+    @pyqtSlot(str)
+    def setLockWall(self, w):
+        p = w if w.startswith('/') else '/usr/share/wallpapers/' + w; kwrite('kscreenlockerrc', ['Greeter', 'Wallpaper', 'org.kde.image', 'General'], 'Image', 'file://' + p); self.done.emit('wall', {'ok': True, 'msg': 'Lock screen picture changed'})
+    # --- dock & taskbar
+    @pyqtSlot(str)
+    def setLayout(self, l):
+        if l in ('dock', 'taskbar', 'classic'): self.work('layout', lambda: {'ok': run(['tern-layout', l], 60)[0] == 0, 'msg': 'Layout changed'})
+    @pyqtSlot(result='QVariant')
+    def bar(self):
+        c, o, _ = js('var p=panels(),r=null;for(var i=0;i<p.length;i++){if(p[i].widgets("org.kde.plasma.icontasks").length){r=p[i];break}} if(r)print(JSON.stringify({id:r.id,h:r.height,loc:r.location,hide:r.hiding}))')
+        try: r = json.loads(o)
+        except ValueError: r = {'id': 0, 'h': 62, 'loc': 'bottom', 'hide': 'none'}
+        if r['id']:
+            g = ['PlasmaViews', f"Panel {r['id']}"]; r['glass'] = kread('plasmashellrc', g, 'panelOpacity', 2) != '1'; r['float'] = kread('plasmashellrc', g, 'floating', 0) == '1'
+        r['mag'] = kread('kwinrc', 'Plugins', 'magiclampEnabled', 'true') == 'true'; return r
+    def _bar(self, code): return js('var p=panels();for(var i=0;i<p.length;i++){if(p[i].widgets("org.kde.plasma.icontasks").length){%s}}' % code)
+    @pyqtSlot(int)
+    def barHeight(self, h): self._bar(f'p[i].height={max(36, min(110, h))}')
+    @pyqtSlot(str)
+    def barPlace(self, l):
+        if l in ('bottom', 'left', 'right'): self._bar(f'p[i].location="{l}"')
+    @pyqtSlot(str)
+    def barHide(self, m):
+        if m in ('none', 'autohide', 'dodgewindows'): self._bar(f'p[i].hiding="{m}"')
+    @pyqtSlot(int, bool, bool)
+    def barStyle(self, id, glass, floating):
+        g = ['PlasmaViews', f'Panel {id}']; kwrite('plasmashellrc', g, 'panelOpacity', 2 if glass else 1); kwrite('plasmashellrc', g, 'floating', 1 if floating else 0); self.work('layout', lambda: {'ok': run(['tern-layout', '--reload'], 40)[0] == 0, 'msg': 'Done'})
+    @pyqtSlot(result=str)
+    def buttons(self): b = kread('ternrc', 'Decoration', 'Buttons', 'gel'); return b if b == 'flat' or kread('kwinrc', 'org.kde.kdecoration2', 'ButtonsOnLeft', 'XIA') else b + '-right'
+    @pyqtSlot(str)
+    def setButtons(self, s): run(['tern-layout', '--buttons', s], 20)
+    @pyqtSlot(result='QVariant')
+    def style(self): return {'style': load('style.json', {}).get('style', 'glass'), 'bend': float(kread('ternrc', 'Glass', 'Refraction', '1.0') or 1), 'gloss': float(kread('ternrc', 'Glass', 'Gloss', '0.6') or .6), 'radius': float(kread('ternrc', 'Decoration', 'Radius', '12') or 12)}
+    @pyqtSlot(str)
+    def setStyle(self, s):
+        if s in ('glass', 'jelly', 'solid'): self.work('style', lambda: {'ok': run(['tern-style', s], 60)[0] == 0, 'msg': 'Style changed'})
+    @pyqtSlot(str, float)
+    def setGlass(self, k, v):
+        g, key = {'bend': ('Glass', 'Refraction'), 'gloss': ('Glass', 'Gloss'), 'radius': ('Decoration', 'Radius')}[k]; kwrite('ternrc', g, key, round(v, 2))
+        for e in ('ternglass', 'ternrounded'): spawn(['qdbus', 'org.kde.KWin', '/Effects', 'org.kde.kwin.Effects.reconfigureEffect', e])
+    @pyqtSlot(result='QVariant')
+    def items(self): return {**dict(music=True, weather=True, control=True, tray=True, date=True), **load('bar.json', {})}
+    @pyqtSlot(str, bool)
+    def setItem(self, k, v): d = dict(self.items()); d[k] = v; save('bar.json', d); l = load('layout.json', {}).get('layout', 'dock'); self.work('layout', lambda: {'ok': run(['tern-layout', l, 'keep'], 60)[0] == 0, 'msg': 'Bar updated'})
+    @pyqtSlot()
+    def editMode(self): spawn(['tern-layout', '--edit'])
+    # --- widgets
+    @pyqtSlot(result='QVariant')
+    def widgets(self): return [{'id': k, 'name': v} for k, v in W.items()]
+    @pyqtSlot(str)
+    def addWidget(self, id):
+        if id in W: self.work('widget', self._add, id)
+    def _add(self, id):
+        w, h = (368, 176) if id in ('system', 'music') else (176, 176)
+        c = '''var d=desktops()[0],g=screenGeometry(d.screen),W=%d,H=%d,ws=d.widgets(),r=[];for(var i=0;i<ws.length;i++){var q=ws[i].geometry;r.push(q)}var ok=false;for(var x=g.width-W-16;x>16&&!ok;x-=192){for(var y=48;y+H<g.height-90&&!ok;y+=192){var hit=false;for(var k=0;k<r.length;k++){var q=r[k];if(x<q.x+q.width&&x+W>q.x&&y<q.y+q.height&&y+H>q.y)hit=true}if(!hit){d.addWidget("org.tern.%s",x,y,W,H);ok=true}}}if(!ok)d.addWidget("org.tern.%s",60,60,W,H);print("ok")''' % (w, h, id, id)
+        r, o, e = js(c); return {'ok': r == 0 and 'ok' in o, 'msg': W[id] + ' added to your desktop' if r == 0 else 'The desktop did not answer.'}
+    @pyqtSlot()
+    def clearWidgets(self): self.work('widget', lambda: {'ok': js('var ws=desktops()[0].widgets();for(var i=0;i<ws.length;i++)if(String(ws[i].type).indexOf("org.tern.")===0)ws[i].remove()')[0] == 0, 'msg': 'Desktop widgets removed'})
+    @pyqtSlot(result='QVariant')
+    def lock(self): return {**{'widgets': ['weather', 'calendar', 'system', 'music'], 'clock': 'bold'}, **load('lock.json', {})}
+    @pyqtSlot('QVariant')
+    def setLock(self, c): c = c.toVariant() if hasattr(c, 'toVariant') else c; save('lock.json', {'widgets': [x for x in c.get('widgets', []) if x in W and x != 'notes'][:4], 'clock': c.get('clock', 'bold')})
+    @pyqtSlot()
+    def previewLock(self): spawn(['loginctl', 'lock-session'])
+    @pyqtSlot(str)
+    def findCity(self, q): self.work('city', lambda: [{'name': r['name'], 'where': ', '.join(x for x in (r.get('admin1'), r.get('country')) if x), 'lat': r['latitude'], 'lon': r['longitude']} for r in json.load(urllib.request.urlopen('https://geocoding-api.open-meteo.com/v1/search?count=5&name=' + urllib.parse.quote(q), timeout=12)).get('results', [])])
+    @pyqtSlot(str, float, float)
+    def setCity(self, n, a, o): save('weather.json', {'name': n, 'lat': a, 'lon': o}); self.done.emit('widget', {'ok': True, 'msg': 'Weather now shows ' + n})
+    # --- users
+    @pyqtSlot(result='QVariant')
+    def users(self):
+        ad = grp.getgrnam('sudo').gr_mem; me = pwd.getpwuid(os.getuid()).pw_name; r = []
+        for u in pwd.getpwall():
+            if 1000 <= u.pw_uid < 60000 and u.pw_name != 'guest' and u.pw_name != 'nobody':
+                ic = f'/var/lib/AccountsService/icons/{u.pw_name}'; r.append({'name': u.pw_name, 'full': u.pw_gecos.split(',')[0] or u.pw_name, 'admin': u.pw_name in ad, 'me': u.pw_name == me, 'icon': 'file://' + ic if os.path.exists(ic) else ''})
+        return sorted(r, key=lambda u: (not u['me'], u['full'].lower()))
+    @pyqtSlot(result='QVariant')
+    def userOpts(self):
+        try: pwd.getpwnam('guest'); g = True
+        except KeyError: g = False
+        a = re.search(r'^User=(.+)$', open('/etc/sddm.conf.d/20-autologin.conf').read(), re.M) if os.path.exists('/etc/sddm.conf.d/20-autologin.conf') else None
+        return {'guest': g, 'auto': a[1] if a else '', 'me': pwd.getpwuid(os.getuid()).pw_name}
+    @pyqtSlot('QVariantList', str)
+    def admin(self, a, stdin): self.work('admin:' + a[0], self._admin, [str(x) for x in a], stdin)
+    def _admin(self, a, stdin):
+        r, o, e = run(ADM + a, 3600, input=stdin + '\n'); return {'ok': r == 0, 'msg': 'Done' if r == 0 else 'Cancelled' if r in (126, 127) and 'not authorized' in (e.lower() + 'not authorized' if r == 126 else e.lower()) else (e.splitlines() or ['That did not work.'])[-1]}
+    # --- performance
+    @pyqtSlot(result='QVariant')
+    def perf(self):
+        c = load('performance.json', {}); return {'mode': c.get('mode', 'auto'), 'using': run(['tern-performance', '--detect'], 20)[1]}
+    @pyqtSlot(str)
+    def setPerf(self, m):
+        if m in ('auto', 'full', 'balanced', 'light'): self.work('perf', lambda: {'ok': run(['tern-performance', m], 60)[0] == 0, 'msg': 'Performance mode changed'})
+    @pyqtSlot(result=bool)
+    def fw(self): return 'ENABLED=yes' in (open('/etc/ufw/ufw.conf').read() if os.path.exists('/etc/ufw/ufw.conf') else '')
+    @pyqtSlot(str)
+    def kcm(self, n):
+        if re.match(r'^[a-z0-9_]+$', n): spawn(['systemsettings', n])
+if __name__ == '__main__': start(Settings, 'settings.qml', 'Control Panel', 'tern-settings', app_id='tern-settings')

@@ -1,0 +1,115 @@
+#!/usr/bin/python3
+"""Tern Toolbox: small jobs every computer should do without a website or a subscription."""
+import hashlib, os, re, sys, shutil, tempfile, time
+sys.path.insert(0, os.environ.get('TERN_SHARE', '/usr/share/tern') + '/apps/lib')
+from ternlib import *
+IMG = {'png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tif', 'tiff', 'ico', 'heic', 'svg'}; VID = {'mp4', 'mkv', 'mov', 'avi', 'webm', 'wmv', 'flv', 'm4v'}; AUD = {'mp3', 'wav', 'flac', 'ogg', 'm4a', 'aac', 'opus', 'wma'}; DOC = {'doc', 'docx', 'odt', 'rtf', 'txt', 'xls', 'xlsx', 'ods', 'csv', 'ppt', 'pptx', 'odp', 'html'}
+def ext(p): return os.path.splitext(p)[1][1:].lower()
+def free(p):
+    b, e = os.path.splitext(p); n = 2
+    while os.path.exists(p): p = f'{b} {n}{e}'; n += 1
+    return p
+class Tools(Backend):
+    def __init__(self, argv): super().__init__(); self.p = argv[0] if argv else ''; self.awake = None
+    @pyqtProperty(str, constant=True)
+    def first(self): return self.p
+    @pyqtSlot(str, result='QVariant')
+    def targets(self, p):
+        e = ext(p)
+        return ['jpg', 'png', 'webp', 'pdf', 'ico'] if e in IMG else ['mp4', 'webm', 'gif', 'mp3', 'mkv'] if e in VID else ['mp3', 'wav', 'flac', 'ogg', 'm4a'] if e in AUD else ['pdf', 'docx', 'odt', 'txt'] if e in DOC and e not in ('xls', 'xlsx', 'ods', 'csv', 'ppt', 'pptx', 'odp') else ['pdf', 'xlsx', 'csv', 'ods'] if e in ('xls', 'xlsx', 'ods', 'csv') else ['pdf', 'pptx', 'odp'] if e in ('ppt', 'pptx', 'odp') else ['png', 'jpg', 'txt'] if e == 'pdf' else []
+    @pyqtSlot('QVariantList', str)
+    def convert(self, ps, to): self.work('convert', self._conv, ps, to)
+    def _conv(self, ps, to):
+        out, bad = [], 0
+        for p in ps:
+            e = ext(p); o = free(os.path.splitext(p)[0] + '.' + to)
+            if to not in self.targets(p): bad += 1; continue
+            if e == 'pdf': 
+                o = os.path.splitext(p)[0] if to != 'txt' else o; r = run(['pdftotext', '-layout', p, o] if to == 'txt' else ['pdftoppm', '-' + ('jpeg' if to == 'jpg' else to), '-r', '150', p, o], 600)[0]
+            elif e in IMG: r = run(['convert', p] + (['-background', 'white', '-flatten'] if to in ('jpg', 'pdf') else []) + (['-define', 'icon:auto-resize=256,128,64,48,32,16', '-resize', '256x256'] if to == 'ico' else []) + [o], 300)[0]
+            elif e in VID | AUD:
+                x = {'gif': ['-vf', 'fps=12,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse'], 'mp4': ['-c:v', 'libx264', '-crf', '22', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-c:a', 'aac'], 'webm': ['-c:v', 'libvpx-vp9', '-crf', '33', '-b:v', '0', '-row-mt', '1'], 'mkv': ['-c', 'copy']}.get(to, ['-vn'])
+                r = run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p] + x + [o], 7200)[0]
+            else:
+                with tempfile.TemporaryDirectory() as t:
+                    r = run(['soffice', '--headless', '-env:UserInstallation=file://' + t + '/prof', '--convert-to', to, '--outdir', t, p], 300)[0]; f = os.path.join(t, os.path.splitext(os.path.basename(p))[0] + '.' + to)
+                    if os.path.exists(f): shutil.move(f, o); r = 0
+                    else: r = 1
+            if r == 0: out.append(o)
+            else: bad += 1; os.path.isfile(o) and os.path.getsize(o) == 0 and os.unlink(o)
+        return {'ok': bool(out), 'msg': (f'Saved {len(out)} file' + ('s' if len(out) != 1 else '') + ' next to the original.' if out else '') + (f' {bad} could not be converted.' if bad else ''), 'dir': os.path.dirname(out[0]) if out else ''}
+    def _grab(self):
+        t = tempfile.mktemp(suffix='.png'); time.sleep(.5); r = run(['maim', '-s', '-u', '-b', '2', '-c', '0.31,0.45,1,1', t], 120)[0]; return t if r == 0 and os.path.exists(t) else ''
+    @pyqtSlot()
+    def ocr(self): self.work('text', self._ocr)
+    def _ocr(self):
+        t = self._grab()
+        if not t: return {'ok': False, 'msg': 'Nothing was selected.'}
+        run(['mogrify', '-resize', '250%', '-colorspace', 'Gray', t]); o = run(['tesseract', t, '-', '--psm', '6'], 60)[1]; os.unlink(t)
+        if not o.strip(): return {'ok': False, 'msg': 'No text found there.'}
+        self._clip(o); return {'ok': True, 'msg': 'Text copied. Paste it anywhere.', 'text': o}
+    def _clip(self, s):
+        import subprocess
+        p = subprocess.Popen(['xclip', '-selection', 'clipboard'], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); p.communicate(s.encode(), timeout=5)
+    @pyqtSlot(str)
+    def copy(self, s): self._clip(s)
+    @pyqtSlot()
+    def scanQr(self): self.work('text', self._scan)
+    def _scan(self):
+        t = self._grab()
+        if not t: return {'ok': False, 'msg': 'Nothing was selected.'}
+        o = run(['zbarimg', '-q', '--raw', t], 30)[1]; os.unlink(t)
+        if not o: return {'ok': False, 'msg': 'No QR code found there.'}
+        self._clip(o); return {'ok': True, 'msg': 'QR code read and copied.', 'text': o}
+    @pyqtSlot(str, result=str)
+    def qr(self, s):
+        if not s: return ''
+        d = os.path.expanduser('~/.cache/tern'); os.makedirs(d, exist_ok=True); f = f'{d}/qr-{hashlib.md5(s.encode()).hexdigest()[:8]}.png'; return 'file://' + f if run(['qrencode', '-s', '12', '-m', '2', '-o', f, '--', s], 10)[0] == 0 else ''
+    @pyqtSlot(str)
+    def saveQr(self, u):
+        p = free(os.path.join(run(['xdg-user-dir', 'PICTURES'])[1] or os.path.expanduser('~'), 'QR code.png')); shutil.copy(self.local(u), p); self.done.emit('note', {'ok': True, 'msg': 'Saved to Pictures.'})
+    @pyqtSlot(str)
+    def dupes(self, d): self.work('dupes', self._dupes, d)
+    def _dupes(self, d):
+        by = {}
+        for r, ds, fs in os.walk(d):
+            ds[:] = [x for x in ds if not x.startswith('.')]
+            for f in fs:
+                p = os.path.join(r, f)
+                try:
+                    if not os.path.islink(p) and os.path.getsize(p) > 4096: by.setdefault(os.path.getsize(p), []).append(p)
+                except OSError: pass
+        g = []
+        for s, ps in sorted(by.items(), reverse=True):
+            if len(ps) < 2: continue
+            h = {}
+            for p in ps:
+                try:
+                    m = hashlib.blake2b()
+                    with open(p, 'rb') as f:
+                        for b in iter(lambda: f.read(1 << 20), b''): m.update(b)
+                    h.setdefault(m.hexdigest(), []).append(p)
+                except OSError: pass
+            g += [{'size': s, 'files': sorted(v, key=lambda x: (len(x), x))} for v in h.values() if len(v) > 1]
+            if len(g) > 200: break
+        return {'ok': True, 'groups': g, 'waste': sum(x['size'] * (len(x['files']) - 1) for x in g)}
+    @pyqtSlot(str)
+    def trash(self, p): r = run(['kioclient', 'move', p, 'trash:/'], 60) if False else run(['gio', 'trash', p], 60); self.done.emit('trashed', {'ok': r[0] == 0, 'msg': 'Moved to Trash.' if r[0] == 0 else 'Could not move it to Trash.', 'path': p})
+    @pyqtSlot(bool)
+    def keepAwake(self, on):
+        import subprocess
+        if on and not self.awake: self.awake = subprocess.Popen(['systemd-inhibit', '--what=idle:sleep', '--who=Tern Toolbox', '--why=Keep awake is on', 'sleep', 'infinity']); run(['xset', 's', 'off', '-dpms'], 5)
+        elif not on and self.awake: self.awake.terminate(); self.awake = None; run(['xset', 's', 'on', '+dpms'], 5)
+    @pyqtSlot(result=str)
+    def color(self):
+        t = tempfile.mktemp(suffix='.png'); return ''
+    @pyqtSlot()
+    def pick(self): self.work('color', self._pick)
+    def _pick(self):
+        time.sleep(.3); r, o, e = run('slop -n -f "%x %y" -t 100000', 60)
+        if r or not o: return {'ok': False, 'msg': 'No colour picked.'}
+        x, y = o.split(); t = tempfile.mktemp(suffix='.png'); run(['maim', '-u', '-g', f'1x1+{x}+{y}', t]); c = run(['convert', t, '-format', '%[hex:p{0,0}]', 'info:'])[1][:6]; os.path.exists(t) and os.unlink(t)
+        self._clip('#' + c.lower()); return {'ok': bool(c), 'msg': 'Copied #' + c.lower(), 'color': '#' + c.lower()}
+if __name__ == '__main__':
+    t = Tools
+    start(t, 'toolbox.qml', 'Toolbox', 'tern-toolbox', app_id='tern-toolbox')

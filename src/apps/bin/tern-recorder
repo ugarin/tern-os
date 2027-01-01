@@ -1,0 +1,42 @@
+#!/usr/bin/python3
+import os, sys
+sys.path.insert(0, os.environ.get('TERN_SHARE', '/usr/share/tern') + '/apps/lib')
+from ternlib import *
+import datetime, glob, signal, subprocess, wave, struct, threading
+class B(Backend):
+    level = pyqtSignal(float)
+    def __init__(self, argv): super().__init__(argv); self.P = None; self.f = ''
+    def _dir(self): d = os.path.join(run(['xdg-user-dir', 'MUSIC'])[1] or os.path.expanduser('~'), 'Voice Memos'); os.makedirs(d, exist_ok=True); return d
+    @pyqtSlot(result='QVariant')
+    def all(self):
+        r = []
+        for f in sorted(glob.glob(self._dir() + '/*'), key=os.path.getmtime, reverse=True):
+            if f.endswith(('.ogg', '.m4a', '.wav')): r.append({'path': f, 'name': os.path.splitext(os.path.basename(f))[0], 'when': datetime.datetime.fromtimestamp(os.path.getmtime(f)).strftime('%d %b %Y, %H:%M'), 'len': run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], 5)[1].split('.')[0]})
+        return r
+    @pyqtSlot(result=bool)
+    def rec(self):
+        self.f = os.path.join(self._dir(), datetime.datetime.now().strftime('Memo %Y-%m-%d %H.%M.%S') + '.ogg'); src = ['-f', 'lavfi', '-i', 'sine=440'] if os.environ.get('TERN_CAMERA_TEST') else ['-f', 'pulse', '-i', 'default']
+        self.P = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y'] + src + ['-c:a', 'libopus', '-b:a', '64k', self.f, '-f', 's16le', '-ac', '1', '-ar', '8000', 'pipe:1'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        P = self.P
+        def rd():
+            while True:
+                b = P.stdout.read(800)
+                if len(b) < 800: break
+                self.level.emit(max(abs(x) for x in struct.unpack('<400h', b)) / 32768)
+            if self.P is P: self.done.emit('mic', {'ok': False, 'msg': 'No microphone found.'})
+        threading.Thread(target=rd, daemon=True).start(); return True
+    @pyqtSlot()
+    def stop(self):
+        P, self.P = self.P, None
+        if P:
+            try: P.communicate(b'q', timeout=5)
+            except (subprocess.TimeoutExpired, ValueError, OSError): P.terminate()
+    @pyqtSlot(str)
+    def rm(self, p):
+        if os.path.dirname(p) == self._dir(): run(['gio', 'trash', p], 20)
+    @pyqtSlot(str, str, result=bool)
+    def ren(self, p, n):
+        n = n.replace('/', '-').strip(); t = os.path.join(self._dir(), n + os.path.splitext(p)[1])
+        if not n or os.path.exists(t) or os.path.dirname(p) != self._dir(): return False
+        os.rename(p, t); return True
+if __name__ == '__main__': start(B, 'recorder.qml', 'Voice Memos', 'tern-recorder', app_id='tern-recorder')

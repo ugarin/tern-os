@@ -1,0 +1,10 @@
+import QtQuick 2.15
+Item { id: root; property bool day: true; property string kind: "sun"; property real s: width/40
+        Repeater { model: (root.kind === "sun") ? 8 : 0; Item { anchors.centerIn: parent; rotation: index*45; Rectangle { x: -1.5*s; y: -19*s; width: 3*s; height: 6*s; radius: 1.5*s; color: "#ffd34d" } } }
+        Rectangle { visible: root.kind === "sun"; anchors.centerIn: parent; width: 20*s; height: width; radius: width/2; color: "#ffd34d" }
+        Rectangle { visible: root.kind === "moon"; anchors.centerIn: parent; width: 24*s; height: width; radius: width/2; color: "#ffeeb5"; Rectangle { x: 13*s; y: 6*s; width: 4*s; height: width; radius: width/2; color: "#e3cf8c" } Rectangle { x: 6*s; y: 12*s; width: 5*s; height: width; radius: width/2; color: "#e3cf8c" } }
+        Rectangle { visible: root.kind === "part"; x: 20*s; y: 5*s; width: 16*s; height: width; radius: width/2; color: root.day ? "#ffd34d" : "#ffeeb5" }
+        Item { visible: root.kind !== "sun" && root.kind !== "moon"; y: root.kind === "cloud" || root.kind === "part" ? 3*s : -3*s
+            Rectangle { x: 5*s; y: 17*s; width: 30*s; height: 13*s; radius: 6.5*s } Rectangle { x: 10*s; y: 9*s; width: 16*s; height: width; radius: width/2 } Rectangle { x: 20*s; y: 13*s; width: 12*s; height: width; radius: width/2 } }
+        Repeater { model: root.kind === "rain" || root.kind === "snow" ? 3 : 0; Rectangle { x: (11 + index*8)*s; y: (31 + (index%2)*2)*s; width: (root.kind === "snow" ? 3.6 : 2.4)*s; height: (root.kind === "snow" ? 3.6 : 7)*s; radius: width/2; color: root.kind === "snow" ? "white" : "#9fdcff"; rotation: root.kind === "snow" ? 0 : 14 } }
+        Text { visible: root.kind === "storm"; x: 15*s; y: 24*s; text: "⚡"; color: "#ffd34d"; font.pixelSize: 13*s } }

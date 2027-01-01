@@ -1,0 +1,5 @@
+#mainApp { font-family: "Inter"; }
+QPushButton { border-radius: 9px; padding: 8px 18px; background: palette(button); border: 1px solid rgba(120,130,160,70); }
+QPushButton:hover { border-color: #4f74ff; }
+QPushButton:default { background: #4f74ff; color: white; border: none; }
+QLineEdit, QComboBox { border-radius: 8px; padding: 6px 10px; border: 1px solid rgba(120,130,160,90); background: palette(base); }

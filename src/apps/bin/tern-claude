@@ -1,0 +1,5 @@
+#!/bin/bash
+# Opens Anthropic's Claude app. Until it has been installed from Anthropic's own source, opens claude.ai instead.
+if command -v claude-desktop >/dev/null; then exec claude-desktop "$@"; fi
+grep -q boot=casper /proc/cmdline || notify-send -a Claude -i tern-claude "Claude is on its way" "The Claude app installs by itself once this PC has been online for a few minutes. Opening claude.ai for now." 2>/dev/null
+exec firefox --new-window https://claude.ai

@@ -1,0 +1,16 @@
+Window.SetBackgroundTopColor(0.105, 0.133, 0.313);
+Window.SetBackgroundBottomColor(0.031, 0.043, 0.117);
+W = Window.GetWidth(); H = Window.GetHeight();
+logo.image = Image("logo.png"); s = H / 5 / logo.image.GetHeight(); if (s > 1) s = 1;
+logo.image = logo.image.Scale(logo.image.GetWidth() * s, logo.image.GetHeight() * s);
+logo.sprite = Sprite(logo.image); logo.sprite.SetX(W / 2 - logo.image.GetWidth() / 2); logo.sprite.SetY(H * 0.40 - logo.image.GetHeight() / 2);
+track = Image("track.png"); bar = Image("bar.png"); BX = W / 2 - track.GetWidth() / 2; BY = H * 0.62;
+ts = Sprite(track); ts.SetX(BX); ts.SetY(BY); bs = Sprite(); bs.SetX(BX); bs.SetY(BY); bs.SetZ(2);
+global.p = 0;
+fun progress(time, v) { if (v > global.p) global.p = v; w = Math.Int(bar.GetWidth() * global.p); if (w > 6) bs.SetImage(bar.Scale(w, bar.GetHeight())); }
+Plymouth.SetBootProgressFunction(progress);
+msg = Sprite(); fun message(t) { i = Image.Text(t, 1, 1, 1); msg.SetImage(i); msg.SetX(W / 2 - i.GetWidth() / 2); msg.SetY(H * 0.70); } Plymouth.SetMessageFunction(message);
+pw = Sprite(); pl = Sprite();
+fun password(prompt, n) { i = Image.Text("Disk password", 1, 1, 1); pl.SetImage(i); pl.SetX(W / 2 - i.GetWidth() / 2); pl.SetY(H * 0.68); d = ""; for (k = 0; k < n; k++) d += "* "; j = Image.Text(d + " ", 1, 1, 1); pw.SetImage(j); pw.SetX(W / 2 - j.GetWidth() / 2); pw.SetY(H * 0.73); pl.SetOpacity(1); pw.SetOpacity(1); }
+Plymouth.SetDisplayPasswordFunction(password);
+fun normal() { pl.SetOpacity(0); pw.SetOpacity(0); } Plymouth.SetDisplayNormalFunction(normal);

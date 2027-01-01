@@ -1,0 +1,19 @@
+#!/usr/bin/python3
+import os, sys
+sys.path.insert(0, os.environ.get('TERN_SHARE', '/usr/share/tern') + '/apps/lib')
+from ternlib import *
+import time, uuid
+class B(Backend):
+    @pyqtSlot(result='QVariant')
+    def all(self): return sorted(load('notes.json', []), key=lambda n: (not n.get('pin'), -n['at']))
+    @pyqtSlot(str, str, bool, str, result=str)
+    def put(self, i, text, pin, color):
+        a = load('notes.json', []); o = next((n for n in a if n['id'] == i), None)
+        if o: 
+            if o['text'] != text: o['at'] = time.time()
+            o.update(text=text, pin=pin, color=color)
+        else: i = uuid.uuid4().hex; a.append({'id': i, 'text': text, 'pin': pin, 'color': color, 'at': time.time()})
+        save('notes.json', a); return i
+    @pyqtSlot(str)
+    def rm(self, i): save('notes.json', [n for n in load('notes.json', []) if n['id'] != i])
+if __name__ == '__main__': start(B, 'notes.qml', 'Notes', 'tern-notes', app_id='tern-notes')

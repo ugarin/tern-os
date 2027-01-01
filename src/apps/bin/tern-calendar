@@ -1,0 +1,42 @@
+#!/usr/bin/python3
+import os, sys
+sys.path.insert(0, os.environ.get('TERN_SHARE', '/usr/share/tern') + '/apps/lib')
+from ternlib import *
+import datetime as D, re, time, uuid
+def rd(): return load('calendar.json', [])
+def when(e): return D.datetime.strptime(e['date'] + ' ' + (e.get('time') or '09:00'), '%Y-%m-%d %H:%M')
+class B(Backend):
+    @pyqtSlot(result='QVariant')
+    def all(self): return rd()
+    @pyqtSlot('QVariant', result=bool)
+    def put(self, e):
+        e = e.toVariant() if hasattr(e, 'toVariant') else dict(e)
+        if not re.match(r'^\d{4}-\d\d-\d\d$', e.get('date', '')) or not re.match(r'^(\d\d:\d\d)?$', e.get('time', '')) or not e.get('title'): return False
+        try: when(e)
+        except ValueError: return False
+        e['id'] = e.get('id') or uuid.uuid4().hex; a = [x for x in rd() if x['id'] != e['id']] + [e]; save('calendar.json', sorted(a, key=lambda x: (x['date'], x.get('time', '')))); return True
+    @pyqtSlot(str)
+    def rm(self, i): save('calendar.json', [x for x in rd() if x['id'] != i])
+    @pyqtSlot(str, result=int)
+    def importIcs(self, p):
+        t = re.sub(r'\r?\n[ \t]', '', open(self.local(p), errors='replace').read()); n = 0
+        for v in re.findall(r'BEGIN:VEVENT(.*?)END:VEVENT', t, re.S):
+            s, d = re.search(r'^SUMMARY[^:]*:(.*)$', v, re.M), re.search(r'^DTSTART[^:]*:(\d{8})(?:T(\d{4}))?', v, re.M)
+            if s and d: n += self.put({'title': s[1].strip().replace('\\,', ','), 'date': f'{d[1][:4]}-{d[1][4:6]}-{d[1][6:]}', 'time': f'{d[2][:2]}:{d[2][2:]}' if d[2] else '', 'color': '#4f74ff', 'repeat': 'none', 'kind': 'event', 'remind': 10})
+        return n
+def hits(e, day):
+    d0 = D.date.fromisoformat(e['date']); r = e.get('repeat', 'none')
+    return day == d0 or day > d0 and (r == 'day' or r == 'week' and (day - d0).days % 7 == 0 or r == 'month' and day.day == d0.day or r == 'year' and (day.day, day.month) == (d0.day, d0.month))
+def daemon():
+    sent = set()
+    while True:
+        now = D.datetime.now().replace(second=0, microsecond=0)
+        for e in rd():
+            if e.get('done') or e.get('remind', 10) < 0: continue
+            try:
+                m = int(e.get('remind', 10)); t = now + D.timedelta(minutes=m)
+                if hits(e, t.date()) and t.strftime('%H:%M') == (e.get('time') or '09:00') and (e['id'], str(t)) not in sent:
+                    sent.add((e['id'], str(t))); run(['notify-send', '-a', 'Calendar', '-i', 'tern-calendar', e['title'], 'Now' if m == 0 else f'In {m} minutes, at {e["time"]}' if e.get('time') else 'Today'], 10)
+            except (ValueError, KeyError): pass
+        time.sleep(61 - D.datetime.now().second)
+if __name__ == '__main__': daemon() if '--reminders' in sys.argv else start(B, 'calendar.qml', 'Calendar', 'tern-calendar', app_id='tern-calendar')

@@ -1,0 +1,12 @@
+[Desktop Entry]
+DefaultProfile=Tern.profile
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled
+
+[TabBar]
+TabBarPosition=Top
+
+[KonsoleWindow]
+ShowMenuBarByDefault=false

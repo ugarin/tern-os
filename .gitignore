@@ -1,0 +1,5 @@
+work/
+release/
+cache/
+*.iso
+__pycache__/

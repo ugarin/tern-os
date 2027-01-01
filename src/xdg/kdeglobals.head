@@ -1,0 +1,32 @@
+[General]
+ColorScheme=TernLight
+Name=Tern
+font=Inter,10,-1,5,50,0,0,0,0,0
+menuFont=Inter,10,-1,5,50,0,0,0,0,0
+toolBarFont=Inter,9,-1,5,50,0,0,0,0,0
+smallestReadableFont=Inter,8,-1,5,50,0,0,0,0,0
+fixed=JetBrains Mono,10,-1,5,50,0,0,0,0,0
+BrowserApplication=firefox.desktop
+TerminalApplication=konsole
+TerminalService=org.kde.konsole.desktop
+XftAntialias=true
+XftHintStyle=hintslight
+XftSubPixel=none
+
+[Icons]
+Theme=Tern
+
+[KDE]
+LookAndFeelPackage=org.tern.desktop
+SingleClick=false
+ShowDeleteCommand=false
+AnimationDurationFactor=1
+widgetStyle=Breeze
+
+[PreviewSettings]
+MaximumRemoteSize=0
+
+[KFileDialog Settings]
+Show hidden files=false
+Sort directories first=true
+

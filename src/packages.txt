@@ -1,0 +1,17 @@
+systemd-sysv dbus dbus-user-session sudo locales tzdata keyboard-configuration console-setup kbd less nano curl wget ca-certificates gnupg git htop unzip zip p7zip-full unrar-free rsync file bash-completion man-db pciutils usbutils lsb-release acl
+linux-image-generic-hwe-24.04 linux-firmware intel-microcode amd64-microcode initramfs-tools casper plymouth plymouth-label plymouth-themes
+grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed grub2-common efibootmgr os-prober dosfstools ntfs-3g exfatprogs btrfs-progs xfsprogs parted cryptsetup-initramfs
+network-manager wpasupplicant modemmanager bluez bluez-obexd wireless-regdb ufw avahi-daemon libnss-mdns openssh-client cups cups-client printer-driver-gutenprint printer-driver-hpcups system-config-printer
+xserver-xorg xserver-xorg-video-all xserver-xorg-input-all xinit mesa-vulkan-drivers mesa-va-drivers libgl1-mesa-dri mesa-utils open-vm-tools-desktop spice-vdagent qemu-guest-agent
+pipewire pipewire-pulse pipewire-alsa wireplumber libspa-0.2-bluetooth pulseaudio-utils alsa-utils
+sddm plasma-desktop plasma-workspace plasma-nm plasma-pa powerdevil bluedevil kscreen kde-config-gtk-style kde-config-sddm kde-config-screenlocker systemsettings kinfocenter plasma-systemmonitor khotkeys kwin-x11 kwin-addons plasma-widgets-addons polkit-kde-agent-1 xdg-desktop-portal-kde xdg-desktop-portal-gtk breeze-gtk-theme kio-extras kio-fuse plasma-disks plasma-firewall  kwalletmanager libpam-kwallet5 sonnet-plugins hunspell-en-us drkonqi
+appmenu-gtk3-module appmenu-gtk2-module qt5-style-kvantum plasma-discover plasma-discover-backend-flatpak packagekit packagekit-tools flatpak
+dolphin dolphin-plugins ffmpegthumbs kdegraphics-thumbnailers konsole kate gwenview okular ark kcalc kde-spectacle kolourpaint filelight partitionmanager kdeconnect vlc elisa kamoso keepassxc timeshift simplescreenrecorder qbittorrent ksystemlog kfind skanlite kclock  kdialog print-manager
+libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-style-breeze
+python3-pyqt5 python3-pyqt5.qtquick python3-pyqt5.qtsvg qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtgraphicaleffects qml-module-qtquick-dialogs qml-module-qt-labs-platform qml-module-qt-labs-folderlistmodel qml-module-qtquick-templates2 python3-pil python3-dbus qml-module-org-kde-kirigami2 python3-pam python3-pyqt5.qtmultimedia
+tesseract-ocr tesseract-ocr-eng imagemagick ffmpeg qrencode zbar-tools rdfind maim slop xdotool xclip wmctrl
+fonts-inter fonts-noto-core fonts-noto-color-emoji fonts-jetbrains-mono fonts-liberation2
+libfuse2t64 alien default-jre ideviceinstaller libimobiledevice-utils usbmuxd ifuse dmg2img hfsprogs cabextract icoutils adb systemd-zram-generator
+calamares calamares-settings-ubuntu-common  zenity xdg-utils xdg-user-dirs desktop-file-utils shared-mime-info sound-theme-freedesktop unattended-upgrades switcheroo-control fwupd power-profiles-daemon upower accountsservice colord
+qdbus-qt5 libkf5dbusaddons-bin libglib2.0-bin poppler-utils appstream apt-config-icons libnotify-bin language-pack-en language-pack-kde-en qml-module-qtlocation qml-module-qtpositioning libqt5location5-plugins dvb-tools dtv-scan-tables usb-modeswitch okular-extra-backends gstreamer1.0-plugins-good gstreamer1.0-pulseaudio gstreamer1.0-libav x11-xserver-utils rfkill
+zstd

@@ -1,0 +1,26 @@
+#!/bin/bash
+# Runs quietly until it succeeds once: connects Firefox to Mozilla's own update source and adds Flathub.
+S=/var/lib/tern; mkdir -p $S; export DEBIAN_FRONTEND=noninteractive
+curl -fsS -m 10 -o /dev/null https://packages.mozilla.org/apt/repo-signing-key.gpg || exit 0
+if [ ! -e $S/mozilla ]; then
+  K=$(mktemp); curl -fsS -m 30 -o $K https://packages.mozilla.org/apt/repo-signing-key.gpg || exit 0
+  F=$(gpg -n -q --import --import-options import-show "$K" 2>/dev/null | grep -oE '[0-9A-F]{40}' | head -1)
+  if [ "$F" = 35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3 ]; then
+    install -Dm644 $K /etc/apt/keyrings/packages.mozilla.org.asc
+    printf 'Types: deb\nURIs: https://packages.mozilla.org/apt\nSuites: mozilla\nComponents: main\nSigned-By: /etc/apt/keyrings/packages.mozilla.org.asc\n' > /etc/apt/sources.list.d/mozilla.sources
+    printf 'Package: *\nPin: origin packages.mozilla.org\nPin-Priority: 1000\n' > /etc/apt/preferences.d/mozilla
+    apt-get -o DPkg::Lock::Timeout=300 update -q && apt-get -y -q -o DPkg::Lock::Timeout=300 -o Dpkg::Options::=--force-confold install firefox && touch $S/mozilla
+  fi; rm -f $K
+fi
+[ -e $S/flathub ] || { flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && touch $S/flathub; }
+if [ ! -e $S/claude ]; then # Anthropic's official Claude app (beta on Linux), from Anthropic's own signed repository
+  K=$(mktemp); if curl -fsS -m 30 -o $K https://downloads.claude.ai/claude-desktop/key.asc; then
+    F=$(gpg --show-keys --with-colons "$K" 2>/dev/null | awk -F: '/^fpr/{print $10; exit}')
+    if [ "$F" = 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE ]; then
+      install -Dm644 $K /usr/share/keyrings/claude-desktop-archive-keyring.asc
+      echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/claude-desktop-archive-keyring.asc] https://downloads.claude.ai/claude-desktop/apt/stable stable main" > /etc/apt/sources.list.d/claude-desktop.list
+      apt-get -o DPkg::Lock::Timeout=300 update -q && apt-get -y -q --no-install-recommends -o DPkg::Lock::Timeout=300 install claude-desktop && touch $S/claude
+    fi; fi; rm -f $K
+fi
+[ -e $S/claude ] && [ -e $S/mozilla ] && [ -e $S/flathub ] && systemctl disable --now tern-online-setup.timer 2>/dev/null
+exit 0

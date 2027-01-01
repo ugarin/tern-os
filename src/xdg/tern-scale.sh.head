@@ -1,0 +1,19 @@
+# Picks a comfortable size on the first sign-in for sharp screens (4K and 5K, 27 inch and laptops).
+_t=$HOME/.config/tern; if [ ! -e "$_t/scaled" ] && command -v xrandr >/dev/null; then
+  mkdir -p "$_t"; touch "$_t/scaled"
+  _s=$(xrandr --query | python3 -c '
+import re,sys
+b=1.0
+for m in re.finditer(r" connected (?:primary )?(\d+)x(\d+)\+\d+\+\d+.*? (\d+)mm x (\d+)mm",sys.stdin.read()):
+    w,h,mw,mh=map(int,m.groups())
+    if mw>100 and mh>50:
+        d=w/(mw/25.4); b=max(b,2.0 if d>=200 else 1.5 if d>=145 else 1.25 if d>=125 else 1.0)
+print(b)')
+  if [ -n "$_s" ] && [ "$_s" != 1.0 ]; then
+    _o=$(xrandr --query | awk -v s=$_s '/ connected/{printf "%s=%s;",$1,s}')
+    kwriteconfig5 --file kdeglobals --group KScreen --key ScaleFactor $_s; kwriteconfig5 --file kdeglobals --group KScreen --key ScreenScaleFactors "$_o"
+    kwriteconfig5 --file kcmfonts --group General --key forceFontDPI $(awk "BEGIN{print int(96*$_s)}"); export QT_SCREEN_SCALE_FACTORS="$_o"; export QT_AUTO_SCREEN_SCALE_FACTOR=0
+    echo "Xft.dpi: $(awk "BEGIN{print int(96*$_s)}")" | xrdb -merge 2>/dev/null
+  fi
+fi
+unset _t _s _o

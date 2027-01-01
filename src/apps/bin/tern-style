@@ -1,0 +1,16 @@
+#!/bin/bash
+# tern-style glass|jelly|solid : the overall material of windows, bars and menus
+kw() { kwriteconfig5 --file ternrc --group "$1" --key "$2" "$3"; }
+L=$(python3 -c 'import json,os;print(json.load(open(os.path.expanduser("~/.config/tern/layout.json"))).get("layout","dock"))' 2>/dev/null || echo dock)
+case $1 in
+ glass) kw Glass Refraction 1.0; kw Glass Gloss 0.6; kw Decoration Pinstripes false; T=tern;;
+ jelly) kw Glass Refraction 0.6; kw Glass Gloss 1.6; kw Decoration Pinstripes true; T=tern-jelly
+   [ "$L" = dock ] && tern-layout --buttons gel || tern-layout --buttons gel-right
+   qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var a=desktops();for(var i=0;i<a.length;i++){a[i].currentConfigGroup=["Wallpaper","org.kde.image","General"];if(/Tern(Day|Night)/.test(String(a[i].readConfig("Image"))))a[i].writeConfig("Image","file:///usr/share/wallpapers/TernFlow")}' >/dev/null;;
+ solid) kw Decoration Pinstripes false; T=tern-solid;;
+ *) echo "usage: tern-style glass|jelly|solid"; exit 2;;
+esac
+mkdir -p ~/.config/tern; echo "{\"style\":\"$1\"}" > ~/.config/tern/style.json
+[ $1 = glass ] && qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var a=desktops();for(var i=0;i<a.length;i++){a[i].currentConfigGroup=["Wallpaper","org.kde.image","General"];if(/TernFlow/.test(String(a[i].readConfig("Image"))))a[i].writeConfig("Image","file:///usr/share/wallpapers/TernDay")}' >/dev/null
+[ $T = tern ] && [ "$(tern-performance --detect)" != full ] && T=tern-solid
+plasma-apply-desktoptheme $T >/dev/null; qdbus org.kde.KWin /KWin reconfigure; for e in ternglass ternrounded; do qdbus org.kde.KWin /Effects org.kde.kwin.Effects.reconfigureEffect $e; done; exit 0

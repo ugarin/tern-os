@@ -1,0 +1,2 @@
+{ "KPlugin": { "Id": "org.tern.decoration", "Name": "Tern", "Description": "Tern OS window frame", "EnabledByDefault": true, "ServiceTypes": ["org.kde.kdecoration2"], "License": "GPL-3.0-or-later" },
+  "org.kde.kdecoration2": { "blur": false, "kcmodule": false, "recommendedBorderSize": "None" } }

@@ -1,0 +1,15 @@
+module org.tern.widgets
+CalendarTile 1.0 CalendarTile.qml
+ClockTile 1.0 ClockTile.qml
+Glyph 1.0 Glyph.qml
+MusicMini 1.0 MusicMini.qml
+MusicTile 1.0 MusicTile.qml
+NotesTile 1.0 NotesTile.qml
+PhotosTile 1.0 PhotosTile.qml
+Player 1.0 Player.qml
+Sky 1.0 Sky.qml
+SystemTile 1.0 SystemTile.qml
+Tile 1.0 Tile.qml
+WeatherData 1.0 WeatherData.qml
+WeatherMini 1.0 WeatherMini.qml
+WeatherTile 1.0 WeatherTile.qml

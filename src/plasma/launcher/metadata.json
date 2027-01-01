@@ -1,0 +1,2 @@
+{"KPlugin":{"Id":"org.tern.launcher","Name":"Tern Start","Description":"Search, pinned apps and power in one place","Icon":"start-here-kde","Category":"Application Launchers","ServiceTypes":["Plasma/Applet"],"License":"GPL-3.0-or-later","EnabledByDefault":true,"Version":"1.0","Authors":[{"Name":"Tern OS"}]},
+"X-Plasma-API":"declarativeappletscript","X-Plasma-MainScript":"ui/main.qml","X-Plasma-Provides":["org.kde.plasma.launchermenu"],"X-Plasma-RequiredExtensions":["LaunchApp"]}

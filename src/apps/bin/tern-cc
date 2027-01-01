@@ -1,0 +1,62 @@
+#!/usr/bin/python3
+"""Backend for Control Center: tern-cc state | set <key> <value> | light | shot | note | switch"""
+import json, os, re, subprocess, sys
+sys.path.insert(0, '/usr/share/tern/apps/lib')
+RT = os.environ.get('XDG_RUNTIME_DIR', '/tmp')
+def r(*c, t=4):
+    try: return subprocess.run(c, capture_output=True, text=True, timeout=t).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired): return ''
+def bg(*c): subprocess.Popen(c, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def kr(f, g, k, d=''): return r('kreadconfig5', '--file', f, '--group', g, '--key', k, '--default', d)
+def kw(f, g, k, v): r('kwriteconfig5', '--file', f, '--group', g, '--key', k, v)
+AW = RT + '/tern-awake.pid'; BR = ('qdbus', 'org.kde.Solid.PowerManagement', '/org/kde/Solid/PowerManagement/Actions/BrightnessControl')
+def awake():
+    try: p = int(open(AW).read()); os.kill(p, 0); return p
+    except (OSError, ValueError): return 0
+def state():
+    s = {}; w = r('nmcli', '-t', '-f', 'WIFI', 'radio'); s['wifi'] = w == 'enabled'
+    con = [l.split(':') for l in r('nmcli', '-t', '-f', 'NAME,TYPE', 'connection', 'show', '--active').splitlines()]
+    s['ssid'] = next((c[0] for c in con if c[-1] == '802-11-wireless' and c[0] != 'Tern Hotspot'), ''); s['net'] = 'Wired network' if any(c[-1] == '802-3-ethernet' for c in con) else ''; s['hot'] = any(c[0] in ('Tern Hotspot', 'Hotspot') for c in con)
+    rf = r('rfkill', '-n', '-o', 'TYPE,SOFT'); bt = re.findall(r'bluetooth\s+(\w+)', rf); al = re.findall(r'\S+\s+(\w+)$', rf, re.M); s['bt'] = bool(bt) and 'unblocked' in bt; s['air'] = bool(al) and all(x == 'blocked' for x in al)
+    if s['bt']: s['btdev'] = ', '.join(l.split(' ', 2)[2] for l in r('bluetoothctl', 'devices', 'Connected').splitlines() if l.count(' ') >= 2)
+    v = r('wpctl', 'get-volume', '@DEFAULT_AUDIO_SINK@'); m = re.search(r'([\d.]+)', v); s['vol'] = min(100, round(float(m[1]) * 100)) if m else 0; s['mute'] = 'MUTED' in v
+    s['mic'] = 'MUTED' in r('wpctl', 'get-volume', '@DEFAULT_AUDIO_SOURCE@')
+    b, x = r(*BR, 'brightness'), r(*BR, 'brightnessMax'); s['bri'] = round(int(b) * 100 / int(x)) if b.isdigit() and x.isdigit() and int(x) > 0 else -1
+    s['dnd'] = r('qdbus', 'org.freedesktop.Notifications', '/org/freedesktop/Notifications', 'org.freedesktop.Notifications.Inhibited') == 'true'
+    s['dark'] = 'Dark' in kr('kdeglobals', 'General', 'ColorScheme'); s['night'] = kr('kwinrc', 'NightColor', 'Active', 'false') == 'true'; s['awake'] = bool(awake()); s['power'] = r('powerprofilesctl', 'get') or 'balanced'
+    for d in sorted(os.listdir('/sys/class/power_supply')) if os.path.isdir('/sys/class/power_supply') else []:
+        if d.startswith('BAT'):
+            rd = lambda f: open(f'/sys/class/power_supply/{d}/{f}').read().strip()
+            try: s['bat'] = int(rd('capacity')); s['chg'] = rd('status') == 'Charging'
+            except (OSError, ValueError): pass
+            break
+    print(json.dumps(s))
+def setk(k, v):
+    on = v == 'on'
+    if k == 'wifi': r('nmcli', 'radio', 'wifi', v)
+    elif k == 'bt': r('rfkill', 'unblock' if on else 'block', 'bluetooth'); on and r('bluetoothctl', 'power', 'on')
+    elif k == 'air': r('nmcli', 'radio', 'all', 'off' if on else 'on'); r('rfkill', 'block' if on else 'unblock', 'all')
+    elif k == 'hot':
+        if on: r('nmcli', 'device', 'wifi', 'hotspot', 'con-name', 'Tern Hotspot', 'ssid', 'Tern ' + os.uname().nodename, t=20); bg('systemsettings', 'kcm_networkmanagement')
+        else: r('nmcli', 'connection', 'down', 'Tern Hotspot'); r('nmcli', 'connection', 'down', 'Hotspot')
+    elif k == 'vol' and v.isdigit(): r('wpctl', 'set-mute', '@DEFAULT_AUDIO_SINK@', '0'); r('wpctl', 'set-volume', '@DEFAULT_AUDIO_SINK@', f'{min(100, int(v))}%')
+    elif k == 'mic': r('wpctl', 'set-mute', '@DEFAULT_AUDIO_SOURCE@', '1' if on else '0')
+    elif k == 'bri' and v.isdigit():
+        x = r(*BR, 'brightnessMax'); x.isdigit() and r(*BR, 'setBrightnessSilent', str(max(1, int(x) * int(v) // 100)))
+    elif k == 'dnd':
+        kw('plasmanotifyrc', 'DoNotDisturb', 'Until', '2099,1,1,0,0,0' if on else ''); r('kwriteconfig5', '--file', 'plasmanotifyrc', '--group', 'DoNotDisturb', '--key', 'NotificationSoundsMuted', 'true' if on else 'false')
+        if not on: r('kwriteconfig5', '--file', 'plasmanotifyrc', '--group', 'DoNotDisturb', '--key', 'Until', '--delete')
+    elif k == 'dark': r('tern-look', 'dark' if on else 'light', t=60)
+    elif k == 'night': kw('kwinrc', 'NightColor', 'Active', 'true' if on else 'false'); kw('kwinrc', 'NightColor', 'Mode', 'Constant'); kw('kwinrc', 'NightColor', 'NightTemperature', '3800'); r('qdbus', 'org.kde.KWin', '/KWin', 'reconfigure')
+    elif k == 'awake':
+        p = awake()
+        if on and not p: q = subprocess.Popen(['systemd-inhibit', '--what=idle:sleep', '--who=Control Center', '--why=Keep awake', 'sleep', 'infinity'], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); open(AW, 'w').write(str(q.pid)); r('xset', 's', 'off', '-dpms')
+        elif not on and p: os.killpg(p, 15); os.unlink(AW); r('xset', 's', 'on', '+dpms')
+    elif k == 'power' and v in ('balanced', 'performance', 'power-saver'): r('powerprofilesctl', 'set', v)
+a = sys.argv[1:] or ['state']
+if a[0] == 'state': state()
+elif a[0] == 'set' and len(a) == 3: setk(a[1], a[2])
+elif a[0] == 'shot': subprocess.run(['sleep', '.4']); bg('spectacle')
+elif a[0] == 'note': bg('tern-settings-add', 'notes') if False else bg('python3', '-c', "import sys;sys.argv=['x'];sys.path.insert(0,'/usr/share/tern/apps/lib');from ternlib import run;run(['qdbus','org.kde.plasmashell','/PlasmaShell','org.kde.PlasmaShell.evaluateScript','desktops()[0].addWidget(\"org.tern.notes\",60,70,176,176)'])")
+elif a[0] == 'switch': r('qdbus', 'org.kde.ksmserver', '/KSMServer', 'org.kde.KSMServerInterface.openSwitchUserDialog') or bg('dm-tool', 'switch-to-greeter')
+elif a[0] == 'light': bg('qmlscene', '/usr/share/tern/apps/qml/light.qml') if False else bg('/usr/bin/tern-light')

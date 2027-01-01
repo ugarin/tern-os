@@ -1,0 +1,21 @@
+[General]
+ShowFullPath=false
+ShowSpaceInfo=true
+EditableUrl=false
+ShowStatusBar=true
+ShowZoomSlider=true
+FilterBar=false
+GlobalViewProps=true
+RememberOpenedTabs=false
+
+[IconsMode]
+PreviewSize=80
+IconSize=64
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=22

@@ -1,0 +1,1 @@
+{ "KPlugin": { "Id": "ternglass", "Name": "Tern Liquid Glass", "Description": "Bends and brightens the background at the edges of the dock and popups, like real glass", "Category": "Appearance", "EnabledByDefault": true, "License": "GPL-3.0-or-later" } }

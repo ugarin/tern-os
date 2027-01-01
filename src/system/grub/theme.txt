@@ -1,0 +1,11 @@
+desktop-image: "background.png"
+desktop-image-scale-method: "crop"
+title-text: ""
+terminal-font: "Inter Regular 16"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
++ image { left = 50%-70 top = 14% width = 140 height = 140 file = "logo.png" }
++ boot_menu { left = 50%-260 top = 44% width = 520 height = 40% item_font = "Inter Regular 20" selected_item_font = "Inter Regular 20" item_color = "#c9d3f5" selected_item_color = "#ffffff" item_height = 46 item_padding = 20 item_spacing = 6 icon_width = 0 icon_height = 0 selected_item_pixmap_style = "sel_*.png" scrollbar = false }
++ label { left = 0 top = 93% width = 100% align = "center" id = "__timeout__" text = "Starting in %d seconds" color = "#9fb0e6" font = "Inter Regular 16" }

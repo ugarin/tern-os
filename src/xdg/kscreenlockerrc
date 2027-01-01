@@ -1,0 +1,10 @@
+[Greeter]
+Theme=org.tern.desktop
+WallpaperPlugin=org.kde.image
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=file:///usr/share/wallpapers/TernNight
+
+[Daemon]
+Autolock=true
+Timeout=15

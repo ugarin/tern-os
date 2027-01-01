@@ -1,0 +1,90 @@
+#!/usr/bin/python3
+import os, sys
+sys.path.insert(0, os.environ.get('TERN_SHARE', '/usr/share/tern') + '/apps/lib')
+from ternlib import *
+"""Camera: one ffmpeg process feeds the preview, so photos and videos match exactly what you see."""
+import datetime, glob, subprocess, threading, re
+from PyQt5.QtGui import QImage, QPainter
+from PyQt5.QtQuick import QQuickPaintedItem
+from PyQt5.QtQml import qmlRegisterType
+from PyQt5.QtCore import QRectF, QTimer
+LOOK = {'none': '', 'vivid': 'eq=saturation=1.45:contrast=1.08', 'warm': 'colorbalance=rs=.12:gs=.03:bs=-.12:rm=.08:bm=-.08', 'cool': 'colorbalance=rs=-.1:bs=.13:bm=.08', 'mono': 'hue=s=0,eq=contrast=1.12', 'noir': 'hue=s=0,eq=contrast=1.5:brightness=-.05', 'retro': 'curves=vintage', 'soft': 'gblur=sigma=1.4,eq=brightness=.04:saturation=1.08'}
+CUR = None
+class View(QQuickPaintedItem):
+    def __init__(self, p=None): super().__init__(p); self.img = None; CUR and CUR.frame.connect(self.on)
+    def on(self): self.img = CUR.img; self.update()
+    def paint(self, p):
+        if not self.img: return
+        r, i = QRectF(0, 0, self.width(), self.height()), self.img; s = max(r.width() / i.width(), r.height() / i.height()); w, h = r.width() / s, r.height() / s
+        p.setRenderHint(QPainter.SmoothPixmapTransform); p.drawImage(r, i, QRectF((i.width() - w) / 2, (i.height() - h) / 2, w, h))
+class Cam(Backend):
+    frame = pyqtSignal(); state = pyqtSignal()
+    def __init__(self, argv):
+        global CUR
+        super().__init__(argv); CUR = self; self.img = None; self.P = None; self.look = 'none'; self.mirror = True; self.file = ''; self.sq = False; self.test = os.environ.get('TERN_CAMERA_TEST'); self.dev = self.cams()[0]['id'] if self.cams() else ''; self.gen = 0
+    def _dir(self, k): d = os.path.join(run(['xdg-user-dir', k])[1] or os.path.expanduser('~'), 'Camera'); os.makedirs(d, exist_ok=True); return d
+    @pyqtSlot(result='QVariant')
+    def cams(self):
+        if self.test: return [{'id': 'test', 'name': 'Test picture'}]
+        r = []
+        for d in sorted(glob.glob('/dev/video*'), key=lambda x: int(re.sub(r'\D', '', x))):
+            i = run(['udevadm', 'info', '-q', 'property', '-n', d], 5)[1]
+            if ':capture:' in i: r.append({'id': d, 'name': (re.search(r'ID_V4L_PRODUCT=(.*)', i) or [0, 'Camera'])[1]})
+        return r
+    @pyqtProperty(bool, notify=state)
+    def recording(self): return bool(self.file)
+    @pyqtProperty(bool, notify=state)
+    def live(self): return bool(self.dev)
+    @pyqtSlot()
+    def begin(self):
+        self.end(); self.gen += 1; g = self.gen
+        if not self.dev: c = self.cams(); self.dev = c[0]['id'] if c else ''; self.state.emit()
+        if not self.dev: return
+        W, H = 1280, 720; vf = f'scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}' + (',hflip' if self.mirror else '') + (',' + LOOK[self.look] if LOOK[self.look] else '')
+        inp = ['-re', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=24'] if self.dev == 'test' else ['-f', 'v4l2', '-input_format', 'mjpeg', '-video_size', '1280x720', '-i', self.dev]
+        c = ['ffmpeg', '-loglevel', 'error', '-y', '-fflags', 'nobuffer'] + inp
+        if self.file:
+            if self.dev != 'test': c += ['-f', 'pulse', '-i', 'default']
+            c += ['-filter_complex', f'[0:v]{vf},split[a][b]', '-map', '[a]', '-pix_fmt', 'rgb24', '-f', 'rawvideo', 'pipe:1', '-map', '[b]'] + (['-map', '1:a', '-c:a', 'aac'] if self.dev != 'test' else []) + ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', self.file]
+        else: c += ['-vf', vf, '-pix_fmt', 'rgb24', '-f', 'rawvideo', 'pipe:1']
+        self.P = P = subprocess.Popen(c, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
+        def rd():
+            n = W * H * 3; f = P.stdout; got = 0
+            while g == self.gen:
+                b = bytearray()
+                while len(b) < n:
+                    try: x = f.read(n - len(b))
+                    except ValueError: return
+                    if not x: break
+                    b += x
+                if len(b) < n: break
+                got += 1; self.img = QImage(bytes(b), W, H, W * 3, QImage.Format_RGB888).copy(); self.frame.emit()
+            if g == self.gen and not got: self.done.emit('cam', {'ok': False, 'msg': 'This camera is busy or not supported. Close other apps that use it.'})
+        threading.Thread(target=rd, daemon=True).start()
+    @pyqtSlot()
+    def end(self):
+        P, self.P = self.P, None; self.gen += 1
+        if P:
+            try: P.stdin.write(b'q'); P.stdin.flush(); P.stdout.close(); P.wait(6 if self.file else 1.5)
+            except (OSError, subprocess.TimeoutExpired, ValueError): P.terminate()
+    @pyqtSlot(bool, result=str)
+    def photo(self, square):
+        if not self.img: return ''
+        i = self.img; i = i.copy((i.width() - i.height()) // 2, 0, i.height(), i.height()) if square else i
+        p = os.path.join(self._dir('PICTURES'), datetime.datetime.now().strftime('Photo %Y-%m-%d %H.%M.%S.%f')[:-4] + '.jpg'); return 'file://' + p if i.save(p, 'JPG', 94) else ''
+    @pyqtSlot()
+    def record(self):
+        if self.file: self.end(); f, self.file = self.file, ''; self.state.emit(); self.done.emit('video', {'ok': os.path.exists(f), 'msg': 'Video saved in Videos, Camera.', 'path': f}); self.begin()
+        else: self.end(); self.file = os.path.join(self._dir('VIDEOS'), datetime.datetime.now().strftime('Video %Y-%m-%d %H.%M.%S') + '.mp4'); self.state.emit(); self.begin()
+    @pyqtSlot(str)
+    def setLook(self, l):
+        if l in LOOK and not self.file: self.look = l; self.begin()
+    @pyqtSlot(bool)
+    def setMirror(self, m):
+        if not self.file: self.mirror = m; self.begin()
+    @pyqtSlot(str)
+    def setCam(self, d):
+        if not self.file and any(c['id'] == d for c in self.cams()): self.dev = d; self.begin()
+    @pyqtSlot(result=str)
+    def last(self): f = sorted(glob.glob(self._dir('PICTURES') + '/*.jpg')); return 'file://' + f[-1] if f else ''
+if __name__ == '__main__': qmlRegisterType(View, 'TernCam', 1, 0, 'CamView'); start(Cam, 'camera.qml', 'Camera', 'camera', app_id='tern-camera')

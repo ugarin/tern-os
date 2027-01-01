@@ -1,0 +1,6 @@
+#!/usr/bin/python3
+"""Full white screen: a lamp for video calls or a dark room. Click or press a key to close."""
+import sys
+sys.path.insert(0, '/usr/share/tern/apps/lib')
+from ternlib import *
+if __name__ == '__main__': start(Backend, 'light.qml', 'Screen Light', 'tern-power')

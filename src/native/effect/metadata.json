@@ -1,0 +1,1 @@
+{ "KPlugin": { "Id": "ternrounded", "Name": "Tern Rounded Corners", "Description": "Rounds all four corners of every window", "Category": "Appearance", "EnabledByDefault": true, "License": "GPL-3.0-or-later" }, "org.kde.kwin.effect": { "video": "" } }

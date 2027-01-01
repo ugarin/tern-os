@@ -1,0 +1,94 @@
+#!/usr/bin/python3
+import os, sys
+sys.path.insert(0, os.environ.get('TERN_SHARE', '/usr/share/tern') + '/apps/lib')
+from ternlib import *
+"""Tern TV: USB tuner channels, channel lists you own, videos on USB drives, and public-domain cartoons."""
+import glob, re, shutil, subprocess, urllib.parse
+VID = ('.mp4', '.mkv', '.avi', '.mov', '.webm', '.m4v', '.mpg', '.mpeg', '.ts', '.wmv', '.flv')
+CH = os.path.expanduser('~/.config/tern/channels.conf')
+FREE = 'collection:(classic_cartoons OR animationandcartoons) AND mediatype:movies AND licenseurl:*publicdomain*'
+def m3u(t, base=''):
+    r, n = [], {}
+    for l in t.splitlines():
+        l = l.strip()
+        if l.startswith('#EXTINF'): n = {'name': l.rsplit(',', 1)[-1].strip(), 'group': (re.search(r'group-title="([^"]*)"', l) or [0, ''])[1]}
+        elif l and not l.startswith('#'): r.append({'name': n.get('name') or os.path.basename(l), 'group': n.get('group', ''), 'url': l if '://' in l or l.startswith('/') else os.path.join(base, l)}); n = {}
+    return r
+class B(Backend):
+    @pyqtSlot(result='QVariant')
+    def tuners(self):
+        r = []
+        for f in sorted(glob.glob('/dev/dvb/adapter*/frontend0')):
+            a = re.search(r'adapter(\d+)', f)[1]; n = run(['udevadm', 'info', '-q', 'property', '-n', f], 5)[1]; m = re.search(r'ID_MODEL_FROM_DATABASE=(.*)|ID_MODEL=(.*)', n); r.append({'id': int(a), 'name': (m and (m[1] or m[2]) or 'USB TV tuner').replace('_', ' ')})
+        return r
+    @pyqtSlot(result='QVariant')
+    def regions(self): return sorted(os.path.basename(f) for f in glob.glob('/usr/share/dvb/dvb-t/*') if re.match(r'^(auto|[a-z]{2}-(All|all|\w+))', os.path.basename(f)))
+    @pyqtSlot(result='QVariant')
+    def channels(self):
+        try: return [{'name': n, 'group': 'Tuner', 'url': 'dvb:' + n} for n in re.findall(r'^\[(.+)\]$', open(CH, errors='replace').read(), re.M)]
+        except OSError: return []
+    @pyqtSlot(int, str)
+    def scan(self, a, region): self.work('scan', self._scan, a, region)
+    def _scan(self, a, region):
+        f = '/usr/share/dvb/dvb-t/' + os.path.basename(region)
+        if not os.path.exists(f): return {'ok': False, 'msg': 'Pick your country first.'}
+        os.makedirs(CONF, exist_ok=True); r, o, e = run(['dvbv5-scan', '-a', str(a), '-I', 'CHANNEL' if False else 'DVBV5', '-o', CH, f], 1500); n = len(self.channels())
+        return {'ok': n > 0, 'msg': f'{n} channels found.' if n else 'No channels found. Check the aerial cable, move it near a window and try again.'}
+    @pyqtSlot(result='QVariant')
+    def drives(self):
+        r = []
+        for l in run(['lsblk', '-J', '-o', 'LABEL,MOUNTPOINT,RM,HOTPLUG,NAME'], 5)[1:2]:
+            try: d = json.loads(l)['blockdevices']
+            except ValueError: d = []
+            def walk(x):
+                if x.get('mountpoint') and (x.get('rm') or x.get('hotplug')) and x['mountpoint'].startswith(('/media', '/run/media', '/mnt')): r.append({'name': x.get('label') or x['name'], 'path': x['mountpoint']})
+                for c in x.get('children', []): walk(c)
+            for x in d: walk(x)
+        return r
+    @pyqtSlot(str)
+    def look(self, p): self.work('files', self._look, p)
+    def _look(self, p):
+        r = []
+        for d, ds, fs in os.walk(p):
+            ds[:] = [x for x in ds if not x.startswith('.')]
+            for f in sorted(fs):
+                q = os.path.join(d, f)
+                if f.lower().endswith(VID): r.append({'name': os.path.splitext(f)[0], 'group': os.path.relpath(d, p) if d != p else '', 'url': q})
+                elif f.lower().endswith(('.m3u', '.m3u8')):
+                    try: r += m3u(open(q, errors='replace').read(), d)
+                    except OSError: pass
+            if len(r) > 1500: break
+        return {'ok': True, 'r': r}
+    @pyqtSlot(result='QVariant')
+    def lists(self): return load('tv-lists.json', [])
+    @pyqtSlot(str)
+    def addList(self, u): self.work('list', self._add, u.strip())
+    def _add(self, u):
+        u = self.local(u)
+        try: t = open(u, errors='replace').read() if u.startswith('/') else __import__('urllib.request').request.urlopen(__import__('urllib.request').request.Request(u, headers={'User-Agent': UA}), timeout=25).read(8 << 20).decode('utf8', 'replace')
+        except Exception: return {'ok': False, 'msg': 'That list could not be opened.'}
+        c = m3u(t, os.path.dirname(u))
+        if not c: return {'ok': False, 'msg': 'There are no channels in that list.'}
+        save('tv-lists.json', [x for x in self.lists() if x['from'] != u] + [{'from': u, 'name': os.path.splitext(os.path.basename(u.split('?')[0]))[0] or 'Channels', 'ch': c[:3000]}]); return {'ok': True, 'msg': f'{len(c)} channels added.'}
+    @pyqtSlot(str)
+    def dropList(self, u): save('tv-lists.json', [x for x in self.lists() if x['from'] != u])
+    @pyqtSlot(str, int)
+    def cartoons(self, q, page): self.work('toons', self._toons, q, page)
+    def _toons(self, q, page):
+        s = FREE + (f' AND title:({re.sub(r"[^A-Za-z0-9 ]", " ", q)})' if q.strip() else '')
+        d = fetch('https://archive.org/advancedsearch.php?output=json&rows=36&sort[]=downloads+desc&fl[]=identifier&fl[]=title&fl[]=year&page=%d&q=%s' % (page, urllib.parse.quote(s)), 30)['response']
+        return {'ok': True, 'page': page, 'r': [{'name': x['title'], 'year': str(x.get('year', '')), 'id': x['identifier'], 'thumb': (os.environ.get('TERN_MOCK', 'https:/') + '/archive.org/services/img/' + x['identifier'])} for x in d['docs']]}
+    @pyqtSlot(str, str)
+    def playArchive(self, i, n): self.work('play', self._arch, i, n)
+    def _arch(self, i, n):
+        f = fetch('https://archive.org/metadata/' + urllib.parse.quote(i), 30)['files']; v = [x['name'] for x in f if x['name'].lower().endswith('.mp4')] or [x['name'] for x in f if x['name'].lower().endswith(('.ogv', '.mpg', '.avi', '.mpeg'))]
+        if not v: return {'ok': False, 'msg': 'No video found for this one.'}
+        self._vlc('https://archive.org/download/' + urllib.parse.quote(i) + '/' + urllib.parse.quote(v[0]), n); return {'ok': True, 'msg': ''}
+    def _vlc(self, u, n): spawn(['vlc', '--one-instance', '--no-video-title-show', '--meta-title', n, u])
+    @pyqtSlot(str, str)
+    def play(self, u, n):
+        if u.startswith('dvb:'): self.stop(); subprocess.Popen('exec dvbv5-zap -c "$1" -r -o - "$2" 2>/dev/null | vlc --meta-title "$2" -', shell=True, start_new_session=True) if False else subprocess.Popen(['bash', '-c', 'dvbv5-zap -c "$1" -P -o - "$2" 2>/dev/null | vlc --no-one-instance --meta-title "$2" -', 'tv', CH, u[4:]], start_new_session=True)
+        elif u.startswith(('/', 'http://', 'https://', 'rtsp://', 'rtp://', 'udp://', 'mms://')): self._vlc(u, n)
+    @pyqtSlot()
+    def stop(self): run(['pkill', '-u', str(os.getuid()), '-x', 'dvbv5-zap'], 5)
+if __name__ == '__main__': start(B, 'tv.qml', 'TV', 'tern-tv', app_id='tern-tv')
