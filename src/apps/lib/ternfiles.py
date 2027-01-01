@@ -399,7 +399,7 @@ def inspect(p):
         )
         f.insert(0, ['Type', 'Flatpak'])
     elif k == 'jar':
-        r.update(icon='application-x-java-archive', action='jar', status='Runs with the built-in Java.')
+        r.update(icon='application-x-java-archive', action='jar', status='Runs with Java, which downloads the first time (about 60 MB).')
         f.insert(0, ['Type', 'Java app'])
     elif k in ('script', 'elf'):
         r.update(

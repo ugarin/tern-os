@@ -11,7 +11,7 @@ libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreof
 python3-pyqt5 python3-pyqt5.qtquick python3-pyqt5.qtsvg qml-module-qtquick-controls2 qml-module-qtquick-layouts qml-module-qtgraphicaleffects qml-module-qtquick-dialogs qml-module-qt-labs-platform qml-module-qt-labs-folderlistmodel qml-module-qtquick-templates2 python3-pil python3-dbus qml-module-org-kde-kirigami2 python3-pam python3-pyqt5.qtmultimedia
 tesseract-ocr tesseract-ocr-eng imagemagick ffmpeg qrencode zbar-tools rdfind maim slop xdotool xclip wmctrl
 fonts-noto-core fonts-noto-color-emoji fonts-liberation2
-libfuse2t64 default-jre ideviceinstaller libimobiledevice-utils usbmuxd ifuse dmg2img hfsprogs cabextract icoutils adb systemd-zram-generator
+libfuse2t64 ideviceinstaller libimobiledevice-utils usbmuxd ifuse dmg2img hfsprogs cabextract icoutils adb systemd-zram-generator
 calamares calamares-settings-ubuntu-common  zenity xdg-utils xdg-user-dirs desktop-file-utils shared-mime-info sound-theme-freedesktop unattended-upgrades switcheroo-control fwupd power-profiles-daemon upower accountsservice colord
 qdbus-qt5 libkf5dbusaddons-bin libglib2.0-bin poppler-utils appstream apt-config-icons libnotify-bin language-pack-en language-pack-kde-en qml-module-qtlocation qml-module-qtpositioning libqt5location5-plugins dvb-tools dtv-scan-tables usb-modeswitch okular-extra-backends gstreamer1.0-plugins-good gstreamer1.0-pulseaudio gstreamer1.0-libav x11-xserver-utils rfkill
 zstd

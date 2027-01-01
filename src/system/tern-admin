@@ -201,6 +201,11 @@ def install_deb(*paths):
         apt('install', *ps)
 
 
+def install_java():
+    sh('apt-get', '-o', 'DPkg::Lock::Timeout=120', 'update')
+    apt('install', '--no-install-recommends', 'default-jre')
+
+
 def install_rpm(path):
     p = pkgfile(path, ('.rpm',))
     import tempfile
@@ -378,6 +383,7 @@ CMD = {
     'autologin': (autologin, 1),
     'install-deb': (install_deb, None),
     'install-rpm': (install_rpm, 1),
+    'install-java': (install_java, 0),
     'update': (update, 0),
     'firewall': (firewall, 1),
     'hostname': (hostname, 1),

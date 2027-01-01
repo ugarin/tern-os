@@ -146,6 +146,11 @@ class Runner(Backend):
                 ok('Installed. Find it in the Start menu.') if r == 0 else no(e.splitlines()[-1] if e else '')
             )
         if a == 'jar':
+            if run(['which', 'java'])[0]:
+                self.progress.emit('Downloading Java. This only happens once.')
+                r, _, e = run(ADM + ['install-java'], 1800)
+                if r:
+                    return no(e or 'Java could not be downloaded. Check your internet connection.')
             return ok('Started.') if spawn(['java', '-jar', p]) else no('Java could not start.')
         if a in ('script', 'elf'):
             os.chmod(p, os.stat(p).st_mode | 0o100)
