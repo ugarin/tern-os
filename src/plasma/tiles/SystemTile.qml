@@ -3,8 +3,10 @@ import org.kde.plasma.core 2.0 as PlasmaCore
 import org.kde.ksysguard.sensors 1.0 as S
 Tile {
     id: t
-    S.Sensor { id: cpu; sensorId: "cpu/all/usage"; updateRateLimit: 2000 }
-    S.Sensor { id: mem; sensorId: "memory/physical/usedPercent"; updateRateLimit: 4000 }
+    readonly property int pace: lively ? 3000 : 6000   // redrawing costs power, so rings step instead of animating all day
+    property bool fresh: true; Timer { interval: 2600; running: true; onTriggered: t.fresh = false }
+    S.Sensor { id: cpu; sensorId: "cpu/all/usage"; updateRateLimit: t.pace }
+    S.Sensor { id: mem; sensorId: "memory/physical/usedPercent"; updateRateLimit: t.pace*2 }
     S.Sensor { id: disk; sensorId: "disk/all/usedPercent"; updateRateLimit: 30000 }
     PlasmaCore.DataSource { id: pm; engine: "powermanagement"; connectedSources: ["Battery", "AC Adapter"] }
     readonly property var bat: pm.data["Battery"] || {}
@@ -13,7 +15,7 @@ Tile {
     Grid { anchors.centerIn: parent; columns: t.wide ? 4 : 2; columnSpacing: t.wide ? 16*t.u : 14*t.u; rowSpacing: 8*t.u
         Repeater { model: 4; Column { spacing: 3*t.u; readonly property var it: t.items[index]
             Item { width: (t.wide ? 64 : 48)*t.u; height: width; anchors.horizontalCenter: parent.horizontalCenter
-                Canvas { id: cv; anchors.fill: parent; antialiasing: true; property real v: parent.parent.it.v; Behavior on v { NumberAnimation { duration: 600; easing.type: Easing.OutCubic } } onVChanged: requestPaint(); onWidthChanged: requestPaint()
+                Canvas { id: cv; anchors.fill: parent; antialiasing: true; property real v: Math.round(parent.parent.it.v); Behavior on v { enabled: t.fresh && t.lively; NumberAnimation { duration: 600; easing.type: Easing.OutCubic } } onVChanged: requestPaint(); onWidthChanged: requestPaint()
                     property color track: t.faint; onTrackChanged: requestPaint(); property string col: parent.parent.it.c; onColChanged: requestPaint()
                     onPaint: { var c = getContext("2d"), lw = width*.13; c.reset(); c.lineWidth = lw; c.lineCap = "round"; c.strokeStyle = track; c.beginPath(); c.arc(width/2, height/2, width/2-lw/2-1, 0, 2*Math.PI); c.stroke(); if (v < .5) return; c.strokeStyle = col; c.beginPath(); c.arc(width/2, height/2, width/2-lw/2-1, -Math.PI/2, -Math.PI/2 + 2*Math.PI*Math.min(v, 99.99)/100); c.stroke() } }
                 Text { anchors.centerIn: parent; text: parent.parent.it.s || Math.round(parent.parent.it.v); color: t.ink; font.pixelSize: parent.width*.29; font.weight: Font.DemiBold } }

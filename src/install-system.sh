@@ -42,7 +42,7 @@ sed -i s/^live=false/live=true/ /usr/share/sddm/themes/tern/theme.conf
 echo "$U ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/tern-live; chmod 440 /etc/sudoers.d/tern-live
 setfacl -d -m g:family:rwx /home/Shared
 D=/home/$U/Desktop; mkdir -p $D; cp /usr/share/applications/tern-install.desktop $D/0-install.desktop; chmod 755 $D/0-install.desktop; chown -R $U: $D
-mkdir -p /home/$U/.config; printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > /home/$U/.config/kscreenlockerrc; chown -R $U: /home/$U/.config
+mkdir -p /home/$U/.config; printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > /home/$U/.config/kscreenlockerrc; printf '[AC]\nicon=battery-charging\n\n[Battery]\nicon=battery-060\n\n[LowBattery]\nicon=battery-low\n' > /home/$U/.config/powermanagementprofilesrc; chown -R $U: /home/$U/.config
 exit 0
 X
 chmod 755 $R/usr/libexec/tern-live
@@ -74,9 +74,10 @@ GRUB_DISTRIBUTOR="Tern OS"
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
 GRUB_CMDLINE_LINUX=""
 GRUB_THEME=/usr/share/grub/themes/tern/theme.txt
-GRUB_GFXMODE=auto
+GRUB_GFXMODE=1280x800,1024x768,auto
 GRUB_DISABLE_OS_PROBER=false
 X
+sed -i 's/^    Ubuntu|Kubuntu)/    Ubuntu|Kubuntu|"Tern OS")/' $R/etc/grub.d/10_linux
 # installer
 rm -rf $R/etc/calamares/modules $R/etc/calamares/branding; mkdir -p $R/etc/calamares/{modules,branding}; mv $R/etc/calamares/fstab.conf /dev/null 2>/dev/null || true
 cp $S/calamares/settings.conf $R/etc/calamares/; cp $S/calamares/modules/* $R/etc/calamares/modules/; cp -r $S/calamares/branding $R/etc/calamares/branding/tern

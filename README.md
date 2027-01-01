@@ -4,6 +4,10 @@ A Linux desktop with a glass look, easy to use, that opens app files from other 
 
 ![Desktop](screenshots/desktop.png)
 
+![Control Center in dark mode](screenshots/dark-control-center.png)
+
+![Sign-in screen](screenshots/sign-in.png)
+
 ## Try it
 
 1. Download the `.iso` from [Releases](../../releases).

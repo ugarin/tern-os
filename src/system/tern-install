@@ -1,4 +1,5 @@
 #!/bin/bash
 [ -d /cdrom/casper ] || { kdialog --error "The installer only runs from the Tern OS USB stick or disc."; exit 1; }
 xhost +si:localuser:root >/dev/null 2>&1
-exec sudo -E env QT_QPA_PLATFORMTHEME=kde calamares
+xset s off -dpms 2>/dev/null
+exec systemd-inhibit --what=idle:sleep:handle-lid-switch --who='Tern OS Installer' --why='Installing' sudo -E env QT_QPA_PLATFORMTHEME=kde calamares
