@@ -201,7 +201,7 @@ Page {
                     Row {
                         visible: !!p.secret && p.secret.ssid === net.n.ssid
                         Tx { width: 90; text: "Password"; color: Th.dim; font.pixelSize: 13 }
-                        Tx { text: p.secret ? p.secret.password || "Not stored here" : ""; font.pixelSize: 13; font.family: "IBM Plex Mono" }
+                        Tx { text: p.secret ? p.secret.password || "Not stored here" : ""; font.pixelSize: 13; font.family: "DejaVu Sans Mono" }
                     }
                     Row {
                         spacing: 8

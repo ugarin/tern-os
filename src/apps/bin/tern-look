@@ -34,6 +34,17 @@ kwriteconfig5 --file kdeglobals --group General --key ColorScheme $S
 /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons $I > /dev/null 2>&1 || kwriteconfig5 --file kdeglobals --group Icons --key Theme $I
 kwriteconfig5 --file konsolerc --group KDE --key x x 2> /dev/null
 case "$O" in *Dark*) o=1 ;; *) o=0 ;; esac
-if [ $o != $D ]; then qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var a=desktops();for(var i=0;i<a.length;i++){a[i].currentConfigGroup=["Wallpaper","org.kde.image","General"];var c=String(a[i].readConfig("Image"));if(/Tern(Day|Night)/.test(c))a[i].writeConfig("Image","file:///usr/share/wallpapers/'$W'")}' > /dev/null 2>&1; fi
+if [ $o != $D ]; then
+  # each light picture has a dark twin
+  qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+    var twins = [["TernDay", "TernNight"], ["TernFlow", "TernDeep"], ["TernDusk", "TernMidnight"]], dark = '$D';
+    desktops().forEach(function (d) {
+      d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+      var now = String(d.readConfig("Image"));
+      twins.forEach(function (t) {
+        if (now.indexOf(t[1 - dark]) >= 0) d.writeConfig("Image", "file:///usr/share/wallpapers/" + t[dark]);
+      });
+    })' > /dev/null 2>&1
+fi
 gsettings set org.gnome.desktop.interface color-scheme $([ $D = 1 ] && echo prefer-dark || echo prefer-light) 2> /dev/null
 exit 0

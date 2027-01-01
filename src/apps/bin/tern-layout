@@ -25,7 +25,7 @@ case $1 in
     $Q "var KEEP=$J; var BAR=$O; $(cat $D/common.js) gone(); $(cat $D/$1.js)" || exit 1
     mkdir -p ~/.config/tern
     echo "{\"layout\":\"$1\"}" > ~/.config/tern/layout.json
-    [ "$2" = keep ] || { [ $1 = dock ] && buttons gel || buttons flat; }
+    [ "$2" = keep ] || { [ $1 = dock ] && buttons gel || buttons gel-right; }
     sleep 2
     reload
     ;;

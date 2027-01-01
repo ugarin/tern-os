@@ -39,7 +39,7 @@ Tile {
         id: mk
 
         anchors.fill: im
-        radius: 24 * t.u
+        radius: 12 * t.u
         visible: false
     }
 

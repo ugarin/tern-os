@@ -1,6 +1,7 @@
 import QtQuick 2.15
 
-Rectangle {
+// A row of joined buttons, one of them pushed in
+Item {
     id: s
 
     property var options: []
@@ -8,105 +9,56 @@ Rectangle {
 
     signal picked(string v)
 
-    implicitWidth: rw.implicitWidth + 6
-    implicitHeight: 36
-    radius: 8
-    color: Th.soft
-    onValueChanged: thumb.place()
-    Component.onCompleted: thumb.place()
+    implicitWidth: rw.implicitWidth
+    implicitHeight: 28
 
-    Rectangle {
-        id: thumb
-
-        function place() {
-            for (var i = 0; i < rp.count; i++) {
-                var c = rp.itemAt(i);
-                if (c && c.on) {
-                    x = c.x + 3;
-                    width = c.width;
-                    visible = true;
-                    return ;
-                }
-            }
-            visible = false;
-        }
-
-        y: 3
-        height: 30
+    Gel {
+        anchors.fill: parent
         radius: 6
-        color: Th.dark ? "#505b5e" : "white"
-        border.width: 1
-        border.color: Th.line
-
-        Behavior on x {
-            NumberAnimation {
-                duration: 210 * Th.t
-                easing.type: Easing.OutCubic
-            }
-
-        }
-
-        Behavior on width {
-            NumberAnimation {
-                duration: 210 * Th.t
-                easing.type: Easing.OutCubic
-            }
-
-        }
-
     }
-
     Row {
         id: rw
 
-        onWidthChanged: thumb.place()
-        x: 3
-        y: 3
-
         Repeater {
-            id: rp
-
             model: s.options
 
-            Rectangle {
+            Item {
                 readonly property bool on: modelData[0] === s.value
 
-                width: tt.implicitWidth + 26
-                height: 30
-                radius: 6
-                color: !on && ma.containsMouse ? Th.soft : "transparent"
-                onOnChanged: thumb.place()
+                width: tt.implicitWidth + 24
+                height: s.height
 
+                Gel {
+                    visible: parent.on || ma.pressed
+                    anchors.fill: parent
+                    radius: 6
+                    tint: Th.accent
+                }
+                Rectangle {
+                    visible: index > 0
+                    y: 4
+                    width: 1
+                    height: parent.height - 8
+                    color: Th.line
+                }
                 Tx {
                     id: tt
 
                     anchors.centerIn: parent
                     text: modelData[1]
                     wrapMode: Text.NoWrap
-                    font.pixelSize: 13
-                    font.weight: parent.on ? Font.DemiBold : Font.Medium
+                    font.pixelSize: 12
+                    color: parent.on || ma.pressed ? "white" : Th.ink
+                    style: parent.on ? Text.Raised : Text.Normal
+                    styleColor: "#66000000"
                 }
-
                 MouseArea {
                     id: ma
 
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
                     onClicked: s.picked(modelData[0])
                 }
-
-                Behavior on color {
-                    ColorAnimation {
-                        duration: 120
-                    }
-
-                }
-
             }
-
         }
-
     }
-
 }

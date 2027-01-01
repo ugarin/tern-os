@@ -55,8 +55,10 @@ Flickable {
 
         Tx {
             text: p.title
-            font.pixelSize: 26
-            font.weight: Font.DemiBold
+            font.pixelSize: 22
+            font.weight: Font.Bold
+            style: Text.Raised
+            styleColor: Th.dark ? "#80000000" : "#ffffff"
             width: parent.width
         }
 
@@ -138,8 +140,6 @@ Flickable {
 
     }
 
-    ScrollBar.vertical: ScrollBar {
-        policy: p.contentHeight > p.height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
-    }
+    ScrollBar.vertical: Scroll {}
 
 }

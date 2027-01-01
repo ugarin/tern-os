@@ -58,14 +58,29 @@ Item {
         property bool was: false
 
         hoverEnabled: true
-        Layout.minimumWidth: root.vertical ? 0 : height + 4
-        Layout.maximumWidth: root.vertical ? Infinity : height + 4
+        readonly property real want: plasmoid.configuration.label && !root.vertical ? height + word.implicitWidth + 16 : height + 4
+        Layout.minimumWidth: root.vertical ? 0 : want
+        Layout.maximumWidth: root.vertical ? Infinity : want
         Layout.minimumHeight: root.vertical ? width : 0
         onPressed: was = plasmoid.expanded
         onClicked: plasmoid.expanded = !was
 
+        Text {
+            id: word
+
+            visible: text !== "" && !root.vertical
+            x: parent.height + 2
+            anchors.verticalCenter: parent.verticalCenter
+            text: plasmoid.configuration.label
+            color: PlasmaCore.Theme.textColor
+            font.pixelSize: 15
+            font.bold: true
+            font.italic: true
+        }
+
         PlasmaCore.IconItem {
-            anchors.centerIn: parent
+            x: word.visible ? 2 : (parent.width - width) / 2
+            anchors.verticalCenter: parent.verticalCenter
             width: Math.min(parent.width, parent.height) - (parent.height > 40 ? 6 : 4)
             height: width
             source: plasmoid.configuration.icon

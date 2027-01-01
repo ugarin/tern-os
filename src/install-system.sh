@@ -34,7 +34,7 @@ rm -f $R/etc/legal
 touch $R/etc/skel/.hushlogin
 rm -f $R/etc/update-motd.d/* 2> /dev/null || true
 # helpers
-install -m755 $S/tern-guest-reset $S/tern-online-setup $R/usr/libexec/
+install -m755 $S/tern-guest-reset $S/tern-online-setup $S/tern-claude-setup $R/usr/libexec/
 install -m755 $S/tern-install $R/usr/bin/tern-install
 cat > $R/usr/share/polkit-1/actions/org.tern.admin.policy << 'X'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -72,14 +72,16 @@ chmod 2770 $R/home/Shared
 chroot $R setfacl -d -m g:family:rwx /home/Shared || true
 ln -sfn /home/Shared $R/etc/skel/Shared
 for x in Desktop Documents Downloads Music Pictures Videos Games; do mkdir -p $R/etc/skel/$x; done
-for x in firefox org.kde.dolphin tern-claude tern-maps org.kde.gwenview tern-camera tern-tv org.kde.elisa org.kde.discover tern-run tern-toolbox tern-settings; do install -m755 $R/usr/share/applications/$x.desktop $R/etc/skel/Desktop/; done
+rm -f $R/etc/skel/Desktop/*.desktop
+for x in firefox org.kde.dolphin tern-maps org.kde.gwenview tern-camera tern-tv audacious org.kde.kpat org.kde.discover tern-run tern-toolbox tern-settings; do install -m755 $R/usr/share/applications/$x.desktop $R/etc/skel/Desktop/; done
+cp -r $S/../skel/. $R/etc/skel/
 printf '[Desktop Entry]\nIcon=folder-games\n' > $R/etc/skel/Games/.directory
 sed -i 's/^# auth    sufficient      pam_succeed_if.so user ingroup nopasswdlogin/auth    sufficient      pam_succeed_if.so user ingroup nopasswdlogin/' $R/etc/pam.d/sddm
 grep -q tern-guest-reset $R/etc/pam.d/sddm || echo 'session optional        pam_exec.so quiet /usr/libexec/tern-guest-reset' >> $R/etc/pam.d/sddm
 # sign-in screen
 mkdir -p $R/usr/share/sddm/themes/tern $R/etc/sddm.conf.d
 cp $S/sddm/* $R/usr/share/sddm/themes/tern/
-printf '[Theme]\nCurrent=tern\nCursorTheme=breeze_cursors\nCursorSize=24\nFont=IBM Plex Sans\n\n[Users]\nMinimumUid=1000\nMaximumUid=59999\nRememberLastUser=true\n\n[General]\nDisplayServer=x11\nInputMethod=\n' > $R/etc/sddm.conf.d/00-tern.conf
+printf '[Theme]\nCurrent=tern\nCursorTheme=breeze_cursors\nCursorSize=24\nFont=DejaVu Sans Condensed\n\n[Users]\nMinimumUid=1000\nMaximumUid=59999\nRememberLastUser=true\n\n[General]\nDisplayServer=x11\nInputMethod=\n' > $R/etc/sddm.conf.d/00-tern.conf
 echo /usr/bin/sddm > $R/etc/X11/default-display-manager
 ln -sf /usr/lib/systemd/system/sddm.service $R/etc/systemd/system/display-manager.service
 ln -sf /usr/lib/systemd/system/graphical.target $R/etc/systemd/system/default.target
@@ -96,15 +98,14 @@ G=$R/usr/share/grub/themes/tern
 mkdir -p $G
 cp $S/grub/theme.txt $G/
 png $LIGHT 140 $G/logo.png
-convert $R/usr/share/wallpapers/TernNight/contents/images/2560x1600.jpg -resize 1920x1200 -fill '#0b1115' -colorize 45% PNG24:$G/background.png
-convert -size 30x46 xc:none -fill '#2f7d99' -draw 'roundrectangle 0,0 29,45 11,11' /tmp/sel.png
+convert $R/usr/share/wallpapers/TernDeep/contents/images/2560x1600.jpg -resize 1920x1200 -fill '#0b1115' -colorize 45% PNG24:$G/background.png
+convert -size 30x46 xc:none -fill '#2b7cd3' -draw 'roundrectangle 0,0 29,45 11,11' /tmp/sel.png
 convert /tmp/sel.png -crop 12x46+0+0 +repage PNG32:$G/sel_w.png
 convert /tmp/sel.png -crop 4x46+13+0 +repage PNG32:$G/sel_c.png
 convert /tmp/sel.png -crop 12x46+18+0 +repage PNG32:$G/sel_e.png
-F=$R/usr/share/fonts/truetype/ibm-plex/IBMPlexSans-Regular.ttf
-[ -f $F ] || F=$(find $R/usr/share/fonts -name 'IBMPlexSans-Regular.*' | head -1)
+F=$R/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf
 rm -f $G/*.pf2
-for z in 16 20; do grub-mkfont -s $z -n "IBM Plex Sans" -o $G/plex$z.pf2 "$F"; done
+for z in 16 20; do grub-mkfont -s $z -n "DejaVu Sans Condensed" -o $G/face$z.pf2 "$F"; done
 cp /usr/share/grub/unicode.pf2 $G/ 2> /dev/null || true
 mkdir -p $R/etc/default
 cat > $R/etc/default/grub << 'X'
@@ -129,7 +130,7 @@ cp -r $S/calamares/branding $R/etc/calamares/branding/tern
 sed -i "s/1\.0/$V/" $R/etc/calamares/branding/tern/branding.desc
 cp $S/calamares/mount.conf $S/calamares/fstab.conf $S/calamares/umount.conf $R/etc/calamares/modules/
 png $LIGHT 256 $R/etc/calamares/branding/tern/logo.png
-convert $R/usr/share/wallpapers/TernDay/contents/images/2560x1600.jpg -resize 720x450 $R/etc/calamares/branding/tern/welcome.png
+convert $R/usr/share/wallpapers/TernFlow/contents/images/2560x1600.jpg -resize 720x450 $R/etc/calamares/branding/tern/welcome.png
 # app sources and updates
 cat > $R/etc/apt/sources.list << 'X'
 # Tern OS is built on Ubuntu 24.04 LTS
@@ -183,20 +184,27 @@ X
 printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\nAPT::Periodic::AutocleanInterval "7";\n' > $R/etc/apt/apt.conf.d/20auto-upgrades
 printf 'Unattended-Upgrade::Allowed-Origins { "Ubuntu:noble"; "Ubuntu:noble-security"; "Ubuntu:jammy-security"; };\nUnattended-Upgrade::Origins-Pattern { "origin=packages.mozilla.org"; "site=packages.mozilla.org"; };\nUnattended-Upgrade::Remove-Unused-Kernel-Packages "true";\n' > $R/etc/apt/apt.conf.d/52tern-upgrades
 mkdir -p $R/etc/firefox/policies
-echo '{"policies":{"OverrideFirstRunPage":"","OverridePostUpdatePage":"","DontCheckDefaultBrowser":true,"DisableTelemetry":true,"NoDefaultBookmarks":true,"DisablePocket":true,"FirefoxHome":{"SponsoredTopSites":false,"TopSites":true,"Pocket":false,"Stories":false,"SponsoredPocket":false,"SponsoredStories":false,"Snippets":false},"FirefoxSuggest":{"SponsoredSuggestions":false,"ImproveSuggest":false},"UserMessaging":{"ExtensionRecommendations":false,"FeatureRecommendations":false,"MoreFromMozilla":false,"FirefoxLabs":false}}}' > $R/etc/firefox/policies/policies.json
+cp $S/firefox-policies.json $R/etc/firefox/policies/policies.json
 # firmware for servers and ARM boards is left out to keep the download smaller
 FW="mellanox mrvl/prestera netronome dpaa2 qed cxgb4 liquidio bnx2x"
 for x in $FW; do
   rm -rf $R/usr/lib/firmware/$x
   echo "path-exclude=/usr/lib/firmware/$x/*"
 done > $R/etc/dpkg/dpkg.cfg.d/tern-firmware
+# an older copy of the same graphics firmware; this kernel uses the newer one
+find $R/usr/lib/firmware/nvidia -name 'gsp-535*' -delete 2> /dev/null || true
+echo 'path-exclude=/usr/lib/firmware/nvidia/*/gsp/gsp-535*' >> $R/etc/dpkg/dpkg.cfg.d/tern-firmware
+# translations: keep the languages Control Panel offers, plus the big ones
+KEEP='en en_GB en_US sr sr@latin sr@Latn sr@ijekavian sr@ijekavianlatin hr bs sl mk de fr es it pt pt_BR pt_PT pl cs sk hu ro bg el tr ru uk nl sv da nb nn no fi zh_CN zh_TW zh_Hans ja ko ar he hi'
+for l in $R/usr/share/locale/*/; do
+  l=$(basename $l)
+  case " $KEEP " in *" $l "*) ;; *) rm -rf $R/usr/share/locale/$l && echo "path-exclude=/usr/share/locale/$l/*" ;; esac
+done > /tmp/locales
+# on a second run they are already gone, so keep the first list
+[ -s /tmp/locales ] && cp /tmp/locales $R/etc/dpkg/dpkg.cfg.d/tern-locale
 rm -rf $R/usr/share/wallpapers/Next
 echo 'path-exclude=/usr/share/wallpapers/Next/*' >> $R/etc/dpkg/dpkg.cfg.d/tern-firmware
 find $R/usr/lib/firmware/qcom -mindepth 1 -maxdepth 1 -type d ! -name 'x1e80100' -exec rm -rf {} + 2> /dev/null || true
-# the type family comes with scripts nobody picks here; Latin, Greek and Cyrillic are in the main files
-PLEX=/usr/share/fonts/truetype/ibm-plex
-find $R$PLEX -type f ! -name 'IBMPlexSans-*' ! -name 'IBMPlexMono-*' -delete 2> /dev/null || true
-printf "path-exclude=$PLEX/*\npath-include=$PLEX/IBMPlexSans-*\npath-include=$PLEX/IBMPlexMono-*\n" > $R/etc/dpkg/dpkg.cfg.d/tern-fonts
 # the screen-time clock only belongs in the bar of people who have limits
 sed -i 's#^Exec=.*#Exec=/usr/libexec/tern-limits-tray#' $R/etc/xdg/autostart/timekpr-client.desktop
 printf '#!/bin/sh\nid -nG | grep -qwE "sudo|nopasswdlogin" || exec timekprc\n' > $R/usr/libexec/tern-limits-tray

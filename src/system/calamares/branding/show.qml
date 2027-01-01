@@ -25,7 +25,7 @@ Presentation {
 
         Image {
             anchors.fill: parent
-            source: "file:///usr/share/wallpapers/TernNight/contents/images/2560x1600.jpg"
+            source: "file:///usr/share/wallpapers/TernDeep/contents/images/2560x1600.jpg"
             fillMode: Image.PreserveAspectCrop
         }
 

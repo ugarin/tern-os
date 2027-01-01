@@ -16,7 +16,7 @@ calamares calamares-settings-ubuntu-common  zenity xdg-utils xdg-user-dirs deskt
 qdbus-qt5 libkf5dbusaddons-bin libglib2.0-bin poppler-utils appstream apt-config-icons libnotify-bin language-pack-en language-pack-kde-en qml-module-qtlocation qml-module-qtpositioning libqt5location5-plugins dvb-tools dtv-scan-tables usb-modeswitch okular-extra-backends gstreamer1.0-plugins-good gstreamer1.0-pulseaudio gstreamer1.0-libav x11-xserver-utils rfkill
 zstd
 librsvg2-common
-fonts-ibm-plex
+fonts-dejavu-core fonts-dejavu-extra
 iw systemd-resolved libnss-resolve dnsmasq-base timekpr-next orca speech-dispatcher speech-dispatcher-espeak-ng espeak-ng onboard ubuntu-drivers-common network-manager-openvpn network-manager-config-connectivity-ubuntu
 krfb krdc kmag gnome-disk-utility memtest86+ fprintd libpam-fprintd plasma-thunderbolt iio-sensor-proxy ppp deja-dup ddcutil brightnessctl xinput
 language-pack-sr language-pack-hr language-pack-de language-pack-kde-sr hunspell-sr libreoffice-l10n-sr
@@ -24,5 +24,7 @@ firmware-sof-signed alsa-ucm-conf alsa-topology-conf rtkit libpipewire-0.3-commo
 systemd-timesyncd systemd-hwe-hwdb apparmor apt-utils libnss-systemd libpam-cap p11-kit cracklib-runtime thermald brightness-udev fwupd-signed secureboot-db
 cups-browsed ipp-usb sane-airscan sane-utils cups-bsd cups-pk-helper system-config-printer-udev smbclient gir1.2-secret-1 gir1.2-ayatanaappindicator3-0.1
 kimageformat-plugins qt5-image-formats-plugins kgamma5 kmenuedit kwrited ksshaskpass xsettingsd libdbusmenu-gtk3-4 libcanberra-gtk3-module plasma-browser-integration plasma-discover-backend-fwupd
-xserver-xorg-input-wacom media-player-info libmtp-runtime kamera android-sdk-platform-tools-common gvfs-backends onboard-data freerdp2-x11 libqmi-utils libmbim-utils network-manager-pptp geoclue-2.0 qtspeech5-speechd-plugin unar
+xserver-xorg-input-wacom media-player-info libmtp-runtime kamera android-sdk-platform-tools-common gvfs-backends freerdp2-x11 libqmi-utils libmbim-utils network-manager-pptp geoclue-2.0 qtspeech5-speechd-plugin unar
 vlc-plugin-access-extra vlc-plugin-samba vlc-plugin-visualization vlc-plugin-video-splitter qttranslations5-l10n nftables dns-root-data
+kde-style-oxygen-qt5 kpat kmines kblocks pinball audacious audacious-plugins k3b cdrdao wodim genisoimage
+xscreensaver-gl xscreensaver-data xscreensaver-gl-extra xscreensaver-data-extra xprintidle

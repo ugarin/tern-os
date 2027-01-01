@@ -55,7 +55,7 @@ class B(Backend):
                         'title': s[1].strip().replace('\\,', ','),
                         'date': f'{d[1][:4]}-{d[1][4:6]}-{d[1][6:]}',
                         'time': f'{d[2][:2]}:{d[2][2:]}' if d[2] else '',
-                        'color': '#2f7d99',
+                        'color': '#2b7cd3',
                         'repeat': 'none',
                         'kind': 'event',
                         'remind': 10,

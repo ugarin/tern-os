@@ -42,7 +42,7 @@ Tile {
             id: mk
 
             anchors.fill: parent
-            radius: 24 * t.u
+            radius: 12 * t.u
             visible: false
         }
 
@@ -54,7 +54,7 @@ Tile {
 
         Rectangle {
             anchors.fill: parent
-            radius: 24 * t.u
+            radius: 12 * t.u
             color: "#59000000"
         }
 
@@ -69,7 +69,7 @@ Tile {
 
         Rectangle {
             anchors.fill: parent
-            radius: 14 * t.u
+            radius: 5 * t.u
 
             Text {
                 anchors.centerIn: parent
@@ -97,7 +97,7 @@ Tile {
             id: cm
 
             anchors.fill: parent
-            radius: 14 * t.u
+            radius: 5 * t.u
             visible: false
         }
 

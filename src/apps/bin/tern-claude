@@ -1,5 +1,11 @@
 #!/bin/bash
-# Opens Anthropic's Claude app. Until it has been installed from Anthropic's own source, opens claude.ai instead.
+# Opens Anthropic's Claude app. Nothing is downloaded until someone asks for it here.
 if command -v claude-desktop > /dev/null; then exec claude-desktop "$@"; fi
-grep -q boot=casper /proc/cmdline || notify-send -a Claude -i tern-claude "Claude is on its way" "The Claude app installs by itself once this PC has been online for a few minutes. Opening claude.ai for now." 2> /dev/null
+if [ -d /cdrom/casper ]; then exec firefox --new-window https://claude.ai; fi
+if kdialog --title Claude --icon tern-claude --yes-label "Install" --no-label "Use the website" \
+  --yesno "The Claude app is not on this PC yet. Install it from Anthropic? You need an administrator password."; then
+  kdialog --title Claude --icon tern-claude --passivepopup "Installing. Claude opens when it is ready." 6 &
+  if pkexec /usr/libexec/tern-admin install-claude; then exec claude-desktop "$@"; fi
+  exec kdialog --title Claude --sorry "That did not work. Check your internet connection and try again."
+fi
 exec firefox --new-window https://claude.ai

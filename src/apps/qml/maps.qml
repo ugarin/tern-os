@@ -198,7 +198,7 @@ Win {
                 Rectangle {
                     width: 30
                     height: 30
-                    radius: 15
+                    radius: 6
                     color: pin.col
                     border.width: 3
                     border.color: "white"
@@ -224,7 +224,7 @@ Win {
         y: 16
         width: 330
         height: Math.min(parent.height - 32, pc.height + 28)
-        radius: 22
+        radius: 6
         color: Th.dark ? "#f2292f31" : "#f5ffffff"
         border.width: 1
         border.color: Th.line
@@ -263,7 +263,7 @@ Win {
                 Rectangle {
                     width: 302
                     height: 52
-                    radius: 12
+                    radius: 6
                     color: rm.containsMouse ? Th.soft : "transparent"
 
                     Column {
@@ -497,7 +497,7 @@ Win {
             Rectangle {
                 width: 42
                 height: 42
-                radius: 14
+                radius: 6
                 color: zm.containsMouse ? Th.side : Th.card
                 border.width: 1
                 border.color: Th.line

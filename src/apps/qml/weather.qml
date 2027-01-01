@@ -161,7 +161,7 @@ Win {
             }
 
             background: Rectangle {
-                radius: 12
+                radius: 8
                 color: "#33ffffff"
             }
 
@@ -179,7 +179,7 @@ Win {
                 Rectangle {
                     width: 222
                     height: 50
-                    radius: 12
+                    radius: 8
                     color: "#59ffffff"
 
                     Column {
@@ -221,7 +221,7 @@ Win {
                 Rectangle {
                     width: 222
                     height: 56
-                    radius: 14
+                    radius: 8
                     color: w.sel === modelData.name ? "#59ffffff" : pm.containsMouse ? "#33ffffff" : "#1fffffff"
 
                     T {
@@ -572,8 +572,8 @@ Win {
 
         }
 
-        ScrollBar.vertical: ScrollBar {
-        }
+        ScrollBar.vertical: Scroll {
+            }
 
     }
 
@@ -581,7 +581,7 @@ Win {
         default property alias dd: gi.data
         property string cap
 
-        radius: 20
+        radius: 8
         color: "#26ffffff"
         border.width: 1
         border.color: "#33ffffff"
@@ -591,7 +591,7 @@ Win {
             y: 12
             text: parent.cap
             color: "#c8ffffff"
-            font.family: "IBM Plex Sans"
+            font.family: "DejaVu Sans Condensed"
             font.pixelSize: 12
             font.weight: Font.DemiBold
         }
@@ -609,7 +609,7 @@ Win {
 
     component T: Text {
         color: "white"
-        font.family: "IBM Plex Sans"
+        font.family: "DejaVu Sans Condensed"
         font.pixelSize: 14
     }
 

@@ -70,7 +70,7 @@ Item {
             anchors.margins: -index * 1.6
             anchors.topMargin: -index * 1.1 + 2
             anchors.bottomMargin: -index * 2.2 - 2
-            radius: 24 * tile.u + index * 1.6
+            radius: 12 * tile.u + index * 1.6
             color: Qt.rgba(0, 0, 0, 0.028)
         }
 
@@ -78,7 +78,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 24 * tile.u
+        radius: 12 * tile.u
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.1)
 
@@ -97,6 +97,19 @@ Item {
 
     }
 
+    Rectangle {     // light from above
+        visible: !tile.flat
+        x: 3
+        y: 2
+        width: parent.width - 6
+        height: Math.min(parent.height * 0.36, 60 * tile.u)
+        radius: 10 * tile.u
+        gradient: Gradient {
+            GradientStop { position: 0; color: tile.glass ? "#40ffffff" : PlasmaCore.Theme.backgroundColor.hslLightness < 0.5 ? "#30ffffff" : "#b3ffffff" }
+            GradientStop { position: 1; color: "#05ffffff" }
+        }
+    }
+
     Item {
         id: inner
 
@@ -113,7 +126,7 @@ Item {
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
         onPaint: {
-            var c = getContext("2d"), r = 24 * tile.u, g = c.createLinearGradient(0, 0, width, height);
+            var c = getContext("2d"), r = 12 * tile.u, g = c.createLinearGradient(0, 0, width, height);
             c.reset();
             g.addColorStop(0, "rgba(255,255,255,.85)");
             g.addColorStop(0.35, "rgba(255,255,255,.12)");

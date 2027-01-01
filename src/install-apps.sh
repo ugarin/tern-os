@@ -22,7 +22,7 @@ d tern-notes Notes "Notes and checklists" tern-notes "tern-notes" "Office;" "Key
 d tern-tv TV "USB TV tuner, your own videos and free cartoons" tern-tv "tern-tv" "AudioVideo;Video;" "Keywords=television;channels;cartoons;dvb;iptv;m3u;\n"
 d tern-camera Camera "Photos and videos with live filters" camera "tern-camera" "AudioVideo;" "Keywords=webcam;photo;selfie;\n"
 d tern-recorder "Voice Memos" "Record your voice" tern-recorder "tern-recorder" "AudioVideo;" "Keywords=microphone;record;audio;\n"
-d tern-claude Claude "Ask Claude" tern-claude "tern-claude" "Utility;Office;" "Keywords=ai;assistant;chat;\n"
+d tern-claude Claude "Opens the Claude app or website" tern-claude "tern-claude" "Utility;Office;" "Keywords=ai;assistant;chat;\n"
 d tern-welcome "Welcome" "A quick start for Tern OS" tern-welcome "tern-welcome" "System;" ""
 d tern-install "Install Tern OS" "Put Tern OS on this PC" tern-install "tern-install" "System;" ""
 # friendlier names for the bundled apps, same programs underneath
@@ -79,6 +79,12 @@ rename org.kde.krdc "Remote Desktop"
 rename org.kde.krfb "Screen Sharing"
 rename org.kde.kmag Magnifier
 rename onboard "On-Screen Keyboard"
+rename org.kde.kpat Solitaire
+rename org.kde.kmines Minesweeper
+rename org.kde.kblocks "Falling Blocks"
+rename pinball Pinball pinball
+rename audacious Jukebox audacious
+rename org.kde.k3b "Burn a Disc" k3b
 hide() {
   for x in "$@"; do [ -f $A/$x.desktop ] && ! grep -q '^NoDisplay=true' $A/$x.desktop && sed -i '0,/^\[Desktop Entry\]/s//[Desktop Entry]\nNoDisplay=true/' $A/$x.desktop; done
   true
@@ -116,8 +122,10 @@ image/svg+xml=org.kde.gwenview.desktop
 video/mp4=vlc.desktop
 video/x-matroska=vlc.desktop
 video/webm=vlc.desktop
-audio/mpeg=org.kde.elisa.desktop
-audio/flac=org.kde.elisa.desktop
+audio/mpeg=audacious.desktop
+audio/x-wav=audacious.desktop
+audio/ogg=audacious.desktop
+audio/flac=audacious.desktop
 application/zip=org.kde.ark.desktop
 application/x-ms-dos-executable=tern-run.desktop
 application/vnd.microsoft.portable-executable=tern-run.desktop
@@ -142,6 +150,9 @@ X
 cp $R/etc/xdg/mimeapps.list $A/mimeapps.list
 mkdir -p $R/etc/xdg/autostart
 printf '[Desktop Entry]\nType=Application\nName=Tern performance\nExec=tern-performance --login\nX-KDE-autostart-phase=2\nNoDisplay=true\n' > $R/etc/xdg/autostart/tern-performance.desktop
+for x in "chime|tern-chime" "screen saver|tern-saver --watch"; do
+  printf '[Desktop Entry]\nType=Application\nName=Tern %s\nExec=%s\nNoDisplay=true\n' "${x%|*}" "${x#*|}" > "$R/etc/xdg/autostart/tern-$(echo "${x%|*}" | tr -d ' ').desktop"
+done
 printf '[Desktop Entry]\nType=Application\nName=Tern updates\nExec=tern-updates\nNoDisplay=true\n' > $R/etc/xdg/autostart/tern-updates.desktop
 printf '[Desktop Entry]\nType=Application\nName=Tern reminders\nExec=tern-calendar --reminders\nNoDisplay=true\n' > $R/etc/xdg/autostart/tern-reminders.desktop
 mkdir -p $R/etc/xdg/plasma-workspace/env

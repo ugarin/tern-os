@@ -1,6 +1,6 @@
 [Appearance]
 ColorScheme=Tern
-Font=IBM Plex Mono,11,-1,5,50,0,0,0,0,0
+Font=DejaVu Sans Mono,10,-1,5,50,0,0,0,0,0
 LineSpacing=1
 
 [Cursor Options]

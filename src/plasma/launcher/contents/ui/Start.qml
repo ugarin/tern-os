@@ -124,7 +124,7 @@ FocusScope {
             }
 
             background: Rectangle {
-                radius: 21
+                radius: 4
                 color: s.soft
                 border.width: field.activeFocus ? 1.5 : 0
                 border.color: PlasmaCore.Theme.highlightColor
@@ -149,7 +149,7 @@ FocusScope {
             Rectangle {
                 implicitWidth: bt.implicitWidth + 26
                 implicitHeight: 28
-                radius: 14
+                radius: 5
                 color: bm.containsMouse ? Qt.rgba(s.ink.r, s.ink.g, s.ink.b, 0.14) : s.soft
 
                 Text {
@@ -256,7 +256,7 @@ FocusScope {
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 3
-                        radius: 14
+                        radius: 5
                         color: s.ink
                         opacity: parent.pressed ? 0.16 : parent.cur ? 0.09 : 0
 
@@ -363,7 +363,7 @@ FocusScope {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 11
+                        radius: 5
                         color: parent.cur ? PlasmaCore.Theme.highlightColor : "transparent"
                     }
 
@@ -427,7 +427,7 @@ FocusScope {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 12
+                    radius: 5
                     color: s.ink
                     opacity: parent.containsMouse ? 0.1 : 0
                 }
@@ -442,7 +442,7 @@ FocusScope {
                     Rectangle {
                         width: 30
                         height: 30
-                        radius: 15
+                        radius: 5
                         color: PlasmaCore.Theme.highlightColor
 
                         Text {
@@ -555,7 +555,7 @@ FocusScope {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 12
+                    radius: 5
                     color: s.ink
                     opacity: parent.pressed ? 0.18 : parent.containsMouse ? 0.1 : 0
                 }

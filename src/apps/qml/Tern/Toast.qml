@@ -17,7 +17,7 @@ Rectangle {
     y: parent.height
     width: Math.min(parent.width - 60, tx.implicitWidth + 60)
     height: tx.height + 24
-    radius: 10
+    radius: 6
     color: Th.dark ? "#3f484b" : "#2a3335"
     opacity: 0
     z: 100

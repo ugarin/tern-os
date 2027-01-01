@@ -4,7 +4,7 @@ for (var i = 0; i < ds.length; i++) {
   var d = ds[i];
   d.wallpaperPlugin = "org.kde.image";
   d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-  d.writeConfig("Image", "file:///usr/share/wallpapers/TernDay");
+  d.writeConfig("Image", "file:///usr/share/wallpapers/TernFlow");
   d.writeConfig("FillMode", 2);
   d.currentConfigGroup = ["General"];
   d.writeConfig("iconSize", BIG ? 4 : 3);
@@ -24,10 +24,10 @@ for (var i = 0; i < ds.length; i++) {
     if (g.height > 700) d.addWidget("org.tern.music", x, y + U + P, 2 * U + P, U - 8);
     if (g.height > 860) {
       d.addWidget("org.tern.sliders", x, y + 2 * (U + P) - 8, U, U);
-      d.addWidget("org.tern.system", x + U + P, y + 2 * (U + P) - 8, U, U);
+      d.addWidget("org.tern.clock", x + U + P, y + 2 * (U + P) - 8, U, U);
     }
     if (BIG) {
-      d.addWidget("org.tern.clock", x, y + 3 * (U + P) - 8, U, U);
+      d.addWidget("org.tern.system", x, y + 3 * (U + P) - 8, U, U);
       d.addWidget("org.tern.photos", x + U + P, y + 3 * (U + P) - 8, U, U);
     }
   }

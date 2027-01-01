@@ -36,8 +36,8 @@ cat > $W/boot/grub/grub.cfg << 'X'
 set default=0
 set timeout=6
 loadfont /boot/grub/unicode.pf2
-loadfont /boot/grub/themes/tern/plex20.pf2
-loadfont /boot/grub/themes/tern/plex16.pf2
+loadfont /boot/grub/themes/tern/face20.pf2
+loadfont /boot/grub/themes/tern/face16.pf2
 insmod all_video
 insmod gfxterm
 insmod png

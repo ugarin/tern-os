@@ -98,7 +98,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatDate(root.now, "dddd, d MMMM")
             color: "white"
-            font.family: "IBM Plex Sans"
+            font.family: "DejaVu Sans Condensed"
             font.pixelSize: 23 * root.k
             font.weight: Font.DemiBold
         }
@@ -107,7 +107,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatTime(root.now, "HH:mm")
             color: "white"
-            font.family: "IBM Plex Sans"
+            font.family: "DejaVu Sans Condensed"
             font.pixelSize: 108 * root.k
             font.weight: Font.Bold
             font.letterSpacing: -3
@@ -161,7 +161,7 @@ Rectangle {
                     anchors.centerIn: parent
                     text: (realName || name).charAt(0).toUpperCase()
                     color: "white"
-                    font.family: "IBM Plex Sans"
+                    font.family: "DejaVu Sans Condensed"
                     font.pixelSize: 46 * root.k
                     font.weight: Font.DemiBold
                 }
@@ -189,7 +189,7 @@ Rectangle {
                 elide: Text.ElideRight
                 text: realName || name
                 color: "white"
-                font.family: "IBM Plex Sans"
+                font.family: "DejaVu Sans Condensed"
                 font.pixelSize: 18 * root.k
                 font.weight: Font.DemiBold
             }
@@ -242,7 +242,7 @@ Rectangle {
             echoMode: TextInput.Password
             passwordCharacter: "●"
             color: "white"
-            font.family: "IBM Plex Sans"
+            font.family: "DejaVu Sans Condensed"
             font.pixelSize: 15 * root.k
             leftPadding: 20 * root.k
             rightPadding: 50 * root.k
@@ -305,7 +305,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: root.selName === "guest" ? "Start guest session" : "Start"
                 color: "#2f3b41"
-                font.family: "IBM Plex Sans"
+                font.family: "DejaVu Sans Condensed"
                 font.pixelSize: 15 * root.k
                 font.weight: Font.Bold
             }
@@ -354,7 +354,7 @@ Rectangle {
         anchors.topMargin: 12 * root.k
         text: root.msg || (keyboard.capsLock ? "Caps Lock is on" : "")
         color: "white"
-        font.family: "IBM Plex Sans"
+        font.family: "DejaVu Sans Condensed"
         font.pixelSize: 14 * root.k
         font.weight: Font.Medium
     }
@@ -381,7 +381,7 @@ Rectangle {
                     anchors.centerIn: parent
                     text: modelData[0]
                     color: "white"
-                    font.family: "IBM Plex Sans"
+                    font.family: "DejaVu Sans Condensed"
                     font.pixelSize: 13 * root.k
                     font.weight: Font.DemiBold
                 }

@@ -13,8 +13,8 @@
 #include <QVariantAnimation>
 #include <cmath>
 using namespace KDecoration2;
-static const int TITLE = 34;
-static const qreal RADIUS = 12;
+static const int TITLE = 28;
+static const qreal RADIUS = 8;
 
 static QString buttonStyle()
 {
@@ -26,7 +26,11 @@ static bool pinstripes()
 {
     return KSharedConfig::openConfig(QStringLiteral("ternrc"))
         ->group("Decoration")
-        .readEntry("Pinstripes", false);
+        .readEntry("Pinstripes", true);
+}
+static bool brushed()
+{
+    return KSharedConfig::openConfig(QStringLiteral("ternrc"))->group("Decoration").readEntry("Metal", false);
 }
 static bool flatStyle()
 {
@@ -152,13 +156,36 @@ public:
             p->fillRect(QRectF(0, TITLE - 1, r.width(), 1), QColor(0, 0, 0, dk ? 90 : 48));
             p->restore();
         }
+        if (m_metal) { // brushed steel: fine horizontal scratches, always the same ones
+            p->save();
+            p->setClipPath(path);
+            const bool dk = bg().lightness() < 128;
+            QLinearGradient g(0, 0, 0, TITLE);
+            g.setColorAt(0, dk ? QColor(110, 114, 118) : QColor(226, 228, 230));
+            g.setColorAt(1, dk ? QColor(62, 65, 68) : QColor(168, 172, 176));
+            p->fillRect(QRectF(0, 0, r.width(), TITLE), g);
+            p->setRenderHint(QPainter::Antialiasing, false);
+            quint32 seed = 12345;
+            auto next = [&seed] { return (seed = seed * 1664525u + 1013904223u) >> 16; };
+            for (int y = 0; y < TITLE; ++y)
+                for (int i = 0; i < 9; ++i) {
+                    const int x = int(next() % qMax(1u, quint32(r.width()))), w = 60 + int(next() % 260);
+                    const int a = 8 + int(next() % 22);
+                    p->fillRect(QRect(x - 80, y, w, 1), next() & 1 ? QColor(255, 255, 255, a) : QColor(0, 0, 0, a));
+                }
+            p->fillRect(QRectF(0, 0, r.width(), 1), QColor(255, 255, 255, 150));
+            p->fillRect(QRectF(0, TITLE - 1, r.width(), 1), QColor(0, 0, 0, 90));
+            p->setRenderHint(QPainter::Antialiasing);
+            p->restore();
+        }
         // caption, centred on the window, never under the buttons
         QFont f = settings()->font();
-        f.setWeight(QFont::DemiBold);
+        f.setWeight(QFont::Bold);
         p->setFont(f);
         QColor t = fg();
         if (!c->isActive())
             t.setAlphaF(.62);
+        const bool dark = bg().lightness() < 128;
         p->setPen(t);
         const qreal l = m_left ? m_left->geometry().right() + 10 : 10,
                     rt
@@ -172,8 +199,13 @@ public:
             cr = QRectF(l, 0, rt - l, TITLE);
             al = Qt::AlignVCenter | Qt::AlignLeft;
         }
-        if (cr.width() > 24)
+        if (cr.width() > 24) { // engraved: a light line under dark letters, or the other way round
+            p->setPen(dark ? QColor(0, 0, 0, 150) : QColor(255, 255, 255, 190));
+            p->drawText(cr.translated(0, dark ? -1 : 1), al | Qt::TextSingleLine,
+                fm.elidedText(cap, Qt::ElideRight, cr.width()));
+            p->setPen(t);
             p->drawText(cr, al | Qt::TextSingleLine, fm.elidedText(cap, Qt::ElideRight, cr.width()));
+        }
         if (m_left)
             m_left->paint(p, rect());
         if (m_right)
@@ -186,6 +218,7 @@ private:
         delete m_left;
         delete m_right;
         m_pin = pinstripes();
+        m_metal = brushed();
         m_left = new DecorationButtonGroup(DecorationButtonGroup::Position::Left, this,
             [](DecorationButtonType t, Decoration* d, QObject* o) -> DecorationButton* {
                 return new TernButton(t, d, o);
@@ -245,7 +278,7 @@ private:
         }
         setShadow(sh);
     }
-    bool m_pin = false;
+    bool m_pin = false, m_metal = false;
     DecorationButtonGroup *m_left = nullptr, *m_right = nullptr;
 };
 void TernButton::paint(QPainter* p, const QRect&)

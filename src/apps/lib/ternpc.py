@@ -133,6 +133,8 @@ class PcSettings(Backend):
     def soundOption(self, key, on):
         if key == 'boost':
             kwrite('plasmaparc', 'General', 'VolumeOverdrive', on)
+        elif key == 'startup':
+            kwrite('ternrc', 'Sound', 'Startup', on)
         elif key == 'effects':
             kwrite('kdeglobals', 'Sounds', 'Enable', on)
 
@@ -479,6 +481,36 @@ class PcSettings(Backend):
                 else hw.bad('The trash could not be emptied.')
             ),
         )
+
+    # -- screen saver ------------------------------------------------------
+    @pyqtSlot(result='QVariant')
+    def saver(self):
+        from ternsaver import available
+        conf = {'on': True, 'name': 'flurry', 'minutes': 5, **load('saver.json', {})}
+        return {**conf, 'all': [{'id': k, 'title': v[0], 'gl': v[1]} for k, v in available().items()]}
+
+    @pyqtSlot(bool, str, int)
+    def setSaver(self, on, name, minutes):
+        from ternsaver import available
+        if name in available():
+            save('saver.json', {'on': on, 'name': name, 'minutes': max(1, min(60, minutes))})
+
+    # -- Claude ------------------------------------------------------------
+    HIDE = os.path.expanduser('~/.local/share/applications/tern-claude.desktop')
+
+    @pyqtSlot(result='QVariant')
+    def claude(self):
+        return {'installed': run(['which', 'claude-desktop'], 5)[0] == 0, 'shown': not os.path.exists(self.HIDE)}
+
+    @pyqtSlot(bool)
+    def showClaude(self, on):
+        if on and os.path.exists(self.HIDE):
+            os.unlink(self.HIDE)
+        elif not on:
+            os.makedirs(os.path.dirname(self.HIDE), exist_ok=True)
+            with open(self.HIDE, 'w') as f:
+                f.write('[Desktop Entry]\nType=Application\nName=Claude\nExec=tern-claude\nHidden=true\n')
+        spawn(['kbuildsycoca5'])
 
     # -- screen time -------------------------------------------------------
     @pyqtSlot(result='QVariant')

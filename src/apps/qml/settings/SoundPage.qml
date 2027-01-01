@@ -82,6 +82,7 @@ Page {
     }
     Card {
         Rw { title: "Louder than 100%"; sub: "Helps with quiet recordings. Can crackle and strain small speakers."; Sw { on: !!p.s && p.s.boost; onToggled: { be.soundOption("boost", v); be.sound() } } }
+        Rw { title: "Start-up chime"; sub: "Plays when you sign in"; Sw { on: !!p.s && p.s.startup; onToggled: { be.soundOption("startup", v); be.sound() } } }
         Rw { title: "Sounds for alerts and buttons"; Sw { on: !!p.s && p.s.effects; onToggled: { be.soundOption("effects", v); be.sound() } } }
         Rw { title: "More"; sub: "Profiles for HDMI, surround and studio cards"; Btn { text: "Open"; onClicked: be.kcm("kcm_pulseaudio") } }
     }

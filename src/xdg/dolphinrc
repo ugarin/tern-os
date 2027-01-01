@@ -1,5 +1,6 @@
 [General]
-ShowFullPath=false
+Version=202
+ShowFullPath=true
 ShowSpaceInfo=true
 EditableUrl=false
 ShowStatusBar=true
@@ -13,7 +14,7 @@ PreviewSize=80
 IconSize=64
 
 [MainWindow]
-MenuBar=Disabled
+MenuBar=Enabled
 ToolBarsMovable=Disabled
 
 [KFileDialog Settings]

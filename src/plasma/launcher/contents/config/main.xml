@@ -2,4 +2,4 @@
 <kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"><kcfgfile name=""/><group name="General">
 <entry name="icon" type="String"><default>start-here-kde</default></entry>
 <entry name="seeded" type="Bool"><default>false</default></entry>
-</group></kcfg>
+<entry name="label" type="String"><default></default></entry></group></kcfg>

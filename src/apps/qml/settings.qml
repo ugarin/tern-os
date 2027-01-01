@@ -31,8 +31,8 @@ Win {
     property var sty: be.style()
     property var bi: be.items()
     // a row with an empty page name leaves a gap between groups
-    readonly property var nav: [["home", "Overview", "computer"], [""], ["wifi", "Wi-Fi and network", "tern-network"], ["bluetooth", "Bluetooth", "tern-bluetooth"], ["sound", "Sound", "tern-sound"], ["display", "Display", "tern-display"], ["power", "Battery and power", "tern-power"], ["input", "Mouse and keyboard", "tern-mouse"], ["devices", "Printers and phone", "tern-printer"], [""], ["look", "Appearance", "kolourpaint"], ["bar", "Dock and taskbar", "tern-apps"], ["widgets", "Widgets", "tern-widgets"], [""], ["users", "Family and users", "tern-users"], ["region", "Language and time", "tern-calendar"], ["access", "Accessibility", "tern-about"], ["apps", "Apps and defaults", "plasmadiscover"], [""], ["updates", "Updates and drivers", "tern-updates"], ["storage", "Storage and backup", "org.kde.partitionmanager"], ["security", "Security", "tern-firewall"], ["perf", "Performance", "tern-performance"], ["fix", "Fix problems", "tern-toolbox"], ["about", "About", "tern-help"]]
-    readonly property var index: [["Dark mode", "look", "theme night"], ["Accent colour", "look", "color"], ["Liquid glass or jelly style", "look", "retro glossy material theme gloss"], ["Control Center on the bar", "bar", "music weather"], ["Wallpaper", "look", "background picture"], ["Layout: dock or taskbar", "bar", "taskbar dock"], ["Dock size", "bar", "taskbar height"], ["Hide the taskbar", "bar", "autohide"], ["Window buttons", "bar", "close minimise left right"], ["Desktop widgets", "widgets", "home screen"], ["Lock screen widgets", "widgets", "clock"], ["Weather city", "widgets", "location"], ["Add a person", "users", "family account child"], ["Guest account", "users", ""], ["Change password", "users", ""], ["Wi-Fi", "wifi", "internet network wireless password"], ["Hotspot", "wifi", "share internet tether"], ["VPN", "wifi", "openvpn wireguard"], ["Bluetooth", "bluetooth", "headphones pair controller"], ["Volume", "sound", "loud speaker audio"], ["Microphone", "sound", "input mic"], ["Brightness", "display", "screen dim light"], ["Resolution", "display", "screen monitor"], ["Refresh rate", "display", "hz"], ["Text and button size", "display", "scale zoom dpi"], ["Night light", "display", "blue warm"], ["Printers", "kcm_printer_manager", "scanner"], ["Keyboard languages", "input", "layout serbian cyrillic"], ["Mouse speed", "input", "pointer scroll"], ["Touchpad", "input", "tap"], ["Sleep and screen off", "power", "battery idle"], ["Power mode", "power", "fast saver"], ["Language", "region", "translation srpski"], ["Date and time", "region", "clock timezone"], ["Notifications", "kcm_notifications", "alerts do not disturb"], ["Default apps", "kcm_componentchooser", "browser"], ["Apps that start with the PC", "kcm_autostart", "startup"], ["Keyboard shortcuts", "kcm_keys", "hotkeys"], ["Screen reader", "access", "blind voice"], ["Magnifier", "access", "zoom"], ["On-screen keyboard", "access", "touch"], ["Screen time", "users", "parental limits kids"], ["Updates", "updates", "upgrade"], ["Drivers", "updates", "nvidia graphics"], ["Free up space", "storage", "disk clean trash"], ["Back up files", "storage", "backup copy"], ["Restore points", "fix", "undo timeshift"], ["No sound", "fix", "repair"], ["No internet", "fix", "repair"], ["Firewall", "security", ""], ["Fingerprint", "kcm_users", "login"], ["Virtual desktops", "kcm_kwin_virtualdesktops", "workspaces"], ["Screen edges", "kcm_kwinscreenedges", "hot corners"], ["Speed", "perf", "slow fast"]]
+    readonly property var nav: [["home", "Overview", "computer"], [""], ["wifi", "Wi-Fi and network", "tern-network"], ["bluetooth", "Bluetooth", "tern-bluetooth"], ["sound", "Sound", "tern-sound"], ["display", "Display", "tern-display"], ["power", "Battery and power", "tern-power"], ["input", "Mouse and keyboard", "tern-mouse"], ["devices", "Printers and phone", "tern-printer"], [""], ["look", "Appearance", "kolourpaint"], ["bar", "Dock and taskbar", "tern-apps"], ["widgets", "Widgets", "tern-widgets"], ["saver", "Screen saver", "tern-saver"], [""], ["users", "Family and users", "tern-users"], ["region", "Language and time", "tern-calendar"], ["access", "Accessibility", "tern-about"], ["apps", "Apps and defaults", "plasmadiscover"], [""], ["updates", "Updates and drivers", "tern-updates"], ["storage", "Storage and backup", "org.kde.partitionmanager"], ["security", "Security", "tern-firewall"], ["perf", "Performance", "tern-performance"], ["fix", "Fix problems", "tern-toolbox"], ["about", "About", "tern-help"]]
+    readonly property var index: [["Dark mode", "look", "theme night"], ["Accent colour", "look", "color"], ["Liquid glass or jelly style", "look", "retro glossy material theme gloss"], ["Control Center on the bar", "bar", "music weather"], ["Wallpaper", "look", "background picture"], ["Layout: dock or taskbar", "bar", "taskbar dock"], ["Dock size", "bar", "taskbar height"], ["Hide the taskbar", "bar", "autohide"], ["Window buttons", "bar", "close minimise left right"], ["Desktop widgets", "widgets", "home screen"], ["Lock screen widgets", "widgets", "clock"], ["Weather city", "widgets", "location"], ["Add a person", "users", "family account child"], ["Guest account", "users", ""], ["Change password", "users", ""], ["Wi-Fi", "wifi", "internet network wireless password"], ["Hotspot", "wifi", "share internet tether"], ["VPN", "wifi", "openvpn wireguard"], ["Bluetooth", "bluetooth", "headphones pair controller"], ["Volume", "sound", "loud speaker audio"], ["Microphone", "sound", "input mic"], ["Brightness", "display", "screen dim light"], ["Resolution", "display", "screen monitor"], ["Refresh rate", "display", "hz"], ["Text and button size", "display", "scale zoom dpi"], ["Night light", "display", "blue warm"], ["Printers", "kcm_printer_manager", "scanner"], ["Keyboard languages", "input", "layout serbian cyrillic"], ["Mouse speed", "input", "pointer scroll"], ["Touchpad", "input", "tap"], ["Sleep and screen off", "power", "battery idle"], ["Power mode", "power", "fast saver"], ["Language", "region", "translation srpski"], ["Date and time", "region", "clock timezone"], ["Notifications", "kcm_notifications", "alerts do not disturb"], ["Default apps", "kcm_componentchooser", "browser"], ["Apps that start with the PC", "kcm_autostart", "startup"], ["Keyboard shortcuts", "kcm_keys", "hotkeys"], ["Screen reader", "access", "blind voice"], ["Magnifier", "access", "zoom"], ["On-screen keyboard", "access", "touch"], ["Screen time", "users", "parental limits kids"], ["Updates", "updates", "upgrade"], ["Drivers", "updates", "nvidia graphics"], ["Free up space", "storage", "disk clean trash"], ["Back up files", "storage", "backup copy"], ["Restore points", "fix", "undo timeshift"], ["No sound", "fix", "repair"], ["No internet", "fix", "repair"], ["Firewall", "security", ""], ["Fingerprint", "kcm_users", "login"], ["Virtual desktops", "kcm_kwin_virtualdesktops", "workspaces"], ["Screen edges", "kcm_kwinscreenedges", "hot corners"], ["Screen saver", "saver", "pipes toasters"], ["AI and Claude", "apps", "artificial intelligence chatbot"], ["Brushed metal", "look", "material pinstripes aqua"], ["Speed", "perf", "slow fast"]]
 
     function refreshUsers() {
         users = be.users();
@@ -150,7 +150,7 @@ Win {
                 id: list
 
                 x: 12
-                width: parent.width - 24
+                width: parent.width - 34
                 spacing: 1
 
                 Repeater {
@@ -160,9 +160,9 @@ Win {
                         readonly property bool on: w.page === modelData[0]
 
                         width: parent.width
-                        height: modelData[0] ? 36 : 12
-                        radius: 8
-                        color: !modelData[0] ? "transparent" : on ? Th.accent : nm.containsMouse ? Th.soft : "transparent"
+                        height: modelData[0] ? 31 : 11
+                        radius: 5
+                        color: !modelData[0] || on ? "transparent" : nm.containsMouse ? Th.soft : "transparent"
                         activeFocusOnTab: modelData[0] !== ""
                         border.width: activeFocus && !on ? 2 : 0
                         border.color: Th.accent
@@ -172,6 +172,13 @@ Win {
                             }
                         }
                         Keys.onReturnPressed: w.page = modelData[0]
+
+                        Gel {
+                            visible: parent.on
+                            anchors.fill: parent
+                            radius: 5
+                            tint: Th.accent
+                        }
 
                         Ic {
                             x: 8
@@ -249,7 +256,7 @@ Win {
 
             }
 
-            ScrollBar.vertical: ScrollBar {
+            ScrollBar.vertical: Scroll {
             }
 
         }
@@ -265,7 +272,7 @@ Win {
         Page {
             visible: w.page === "home"
             anchors.fill: parent
-            title: "Hi, " + (w.users.length ? w.users[0].full : "there")
+            title: "This PC"
 
             Card {
                 Row {
@@ -437,7 +444,7 @@ Win {
                             Rectangle {
                                 width: 190
                                 height: 118
-                                radius: 14
+                                radius: 6
                                 border.width: w.look.dark === modelData[0] ? 3 : 1
                                 border.color: w.look.dark === modelData[0] ? Th.accent : Th.line
                                 color: "transparent"
@@ -445,7 +452,7 @@ Win {
                                 Image {
                                     anchors.fill: parent
                                     anchors.margins: 5
-                                    source: "file:///usr/share/wallpapers/" + (modelData[0] ? "TernNight" : "TernDay") + "/contents/screenshot.jpg"
+                                    source: "file:///usr/share/wallpapers/" + (modelData[0] ? "TernDeep" : "TernFlow") + "/contents/screenshot.jpg"
                                     fillMode: Image.PreserveAspectCrop
 
                                     Rectangle {
@@ -462,7 +469,7 @@ Win {
                                             spacing: 3
 
                                             Repeater {
-                                                model: ["#dd7866", "#e2a53c", "#529475"]
+                                                model: ["#ff6159", "#ffbd2e", "#2fcb55"]
 
                                                 Rectangle {
                                                     width: 6
@@ -540,12 +547,12 @@ Win {
                     width: parent.width
 
                     Repeater {
-                        model: [["glass", "Liquid glass", "Bends the light behind it", "TernDay"], ["jelly", "Jelly", "Glossy with fine pinstripes", "TernFlow"], ["solid", "Solid", "Clean and quickest", "TernMist"]]
+                        model: [["jelly", "Jelly", "Pinstripes and gel buttons", "TernFlow"], ["metal", "Brushed metal", "Like the good hi-fi", "TernDeep"], ["glass", "Liquid glass", "Bends the light behind it", "TernDay"], ["solid", "Solid", "Plain and quickest", "TernMist"]]
 
                         Rectangle {
-                            width: (parent.width - 28) / 3
-                            height: 176
-                            radius: 14
+                            width: (parent.width - 42) / 4
+                            height: 168
+                            radius: 6
                             color: Th.soft
                             border.width: w.sty.style === modelData[0] ? 3 : 0
                             border.color: Th.accent
@@ -562,21 +569,21 @@ Win {
                                     anchors.centerIn: parent
                                     width: parent.width * 0.76
                                     height: 44
-                                    radius: 15
-                                    color: ["#40ffffff", "#ccf8fafb", "#fcfdfd"][index]
-                                    border.width: index === 0 ? 1.5 : 1
-                                    border.color: index === 2 ? "#22000000" : "#d9ffffff"
+                                    radius: 8
+                                    color: ["#e6f4f7fa", "#c3c8cc", "#40ffffff", "#fcfdfd"][index]
+                                    border.width: 1
+                                    border.color: index === 2 ? "#d9ffffff" : "#66000000"
                                     clip: true
 
                                     Rectangle {
-                                        visible: index < 2
+                                        visible: index < 3
                                         x: 5
                                         y: 2
                                         width: parent.width - 10
                                         height: 17
-                                        radius: 11
+                                        radius: 7
                                         color: "white"
-                                        opacity: index ? 0.75 : 0.28
+                                        opacity: [0.85, 0.35, 0.28][index] || 0
                                     }
 
                                     Row {
@@ -584,7 +591,7 @@ Win {
                                         spacing: 7
 
                                         Repeater {
-                                            model: ["#dd7866", "#e2a53c", "#529475"]
+                                            model: ["#ff6159", "#ffbd2e", "#2fcb55"]
 
                                             Rectangle {
                                                 width: 15
@@ -781,7 +788,7 @@ Win {
                         Rectangle {
                             width: 170
                             height: 106
-                            radius: 12
+                            radius: 6
                             color: Th.soft
                             clip: true
 
@@ -815,7 +822,7 @@ Win {
                     Rectangle {
                         width: 170
                         height: 106
-                        radius: 12
+                        radius: 6
                         color: pm.containsMouse ? Th.hover : Th.soft
 
                         Column {
@@ -885,7 +892,7 @@ Win {
             visible: w.page === "bar"
             anchors.fill: parent
             title: "Dock and taskbar"
-            sub: "Pick the style that feels like home, then make it yours. Your pinned apps stay when you switch."
+            sub: "Your pinned apps stay when you switch."
 
             Row {
                 spacing: 14
@@ -897,7 +904,7 @@ Win {
                     Rectangle {
                         width: (parent.width - 28) / 3
                         height: 212
-                        radius: 16
+                        radius: 6
                         color: Th.card
                         border.width: w.look.layout === modelData[0] ? 3 : 1
                         border.color: w.look.layout === modelData[0] ? Th.accent : Th.line
@@ -909,7 +916,7 @@ Win {
                             y: 10
                             width: parent.width - 20
                             height: 112
-                            source: "file:///usr/share/wallpapers/" + (w.look.dark ? "TernNight" : "TernDay") + "/contents/screenshot.jpg"
+                            source: "file:///usr/share/wallpapers/" + (w.look.dark ? "TernDeep" : "TernFlow") + "/contents/screenshot.jpg"
                             fillMode: Image.PreserveAspectCrop
 
                             Rectangle {
@@ -1176,7 +1183,7 @@ Win {
                         Rectangle {
                             width: 162
                             height: 58
-                            radius: 14
+                            radius: 6
                             color: hm.containsMouse ? Th.hover : Th.soft
 
                             Ic {
@@ -1368,7 +1375,7 @@ Win {
                             height: 46
                             radius: 23
                             anchors.verticalCenter: parent.verticalCenter
-                            color: ["#2f7d99", "#ca6957", "#3e775c", "#d0942c", "#c2788e", "#377f7a"][index % 6]
+                            color: ["#2b7cd3", "#ca6957", "#3e775c", "#d0942c", "#c2788e", "#377f7a"][index % 6]
 
                             Tx {
                                 anchors.centerIn: parent
@@ -1527,7 +1534,13 @@ Win {
             w: win
         }
 
-        StoragePage {
+        SaverPage {
+        visible: w.page === "saver"
+        anchors.fill: parent
+        w: win
+    }
+
+    StoragePage {
             visible: w.page === "storage"
             anchors.fill: parent
             w: win
@@ -1757,6 +1770,10 @@ Win {
 
             }
 
+            ClaudeCard {
+                w: win
+            }
+
         }
         // ---- performance
 
@@ -1777,7 +1794,7 @@ Win {
                     Rectangle {
                         width: parent.width
                         height: 62
-                        radius: 13
+                        radius: 6
                         color: w.pf.mode === modelData[0] ? Qt.rgba(Th.accent.r, Th.accent.g, Th.accent.b, 0.13) : om.containsMouse ? Th.soft : "transparent"
 
                         Rectangle {

@@ -1,0 +1,101 @@
+#!/usr/bin/python3
+"""Screen savers.
+
+tern-saver --watch      wait in the background and start one when nobody is there
+tern-saver --now [name] start one right away
+"""
+import os
+import signal
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, '/usr/share/tern/apps/lib')
+from PyQt5.QtCore import QEvent, QObject, QPoint, Qt, QTimer
+from PyQt5.QtGui import QCursor
+from PyQt5.QtWidgets import QApplication, QWidget
+
+from ternlib import load, run
+from ternsaver import HACKS, SIMPLE, command
+
+DEFAULT = {'on': True, 'name': 'flurry', 'minutes': 5}
+
+
+class Stage(QWidget):
+    """A black window the size of one screen. The saver draws into it."""
+
+    def __init__(self, screen, name):
+        super().__init__(None, Qt.X11BypassWindowManagerHint | Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint)
+        self.setStyleSheet('background: black')
+        self.setCursor(Qt.BlankCursor)
+        self.setMouseTracking(True)
+        self.setGeometry(screen.geometry())
+        self.show()
+        self.raise_()
+        self.hack = subprocess.Popen(
+            command(name) + ['-window-id', hex(int(self.winId()))], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        )
+
+
+class Waker(QObject):
+    """Ends the show at the first key press, click or real mouse movement."""
+
+    def __init__(self, app):
+        super().__init__()
+        self.app, self.start, self.born = app, QCursor.pos(), time.time()
+
+    def idle(self):
+        out = run(['xprintidle'], 3)[1]
+        moved = (QCursor.pos() - self.start).manhattanLength() > 12
+        if time.time() - self.born > 1.2 and (moved or (out.isdigit() and int(out) < 400)):
+            self.app.quit()
+
+    def eventFilter(self, obj, event):
+        if event.type() in (QEvent.KeyPress, QEvent.MouseButtonPress, QEvent.Wheel) and time.time() - self.born > 0.6:
+            self.app.quit()
+        return False
+
+
+def show(name):
+    app = QApplication(sys.argv[:1])
+    name = name if name in HACKS else 'flurry'
+    if HACKS[name][1] and load('performance.json', {}).get('applied') == 'light':
+        name = SIMPLE       # no graphics card to speak of, so take one that only draws dots
+    stages = [Stage(s, name) for s in app.screens()]
+    waker = Waker(app)
+    app.installEventFilter(waker)
+    timer = QTimer()
+    timer.timeout.connect(waker.idle)
+    timer.start(250)
+    signal.signal(signal.SIGTERM, lambda *_: app.quit())
+    app.exec_()
+    for stage in stages:
+        stage.hack.terminate()
+
+
+def busy():
+    """A film or a game asked for the screen to stay on."""
+    agent = ['qdbus', 'org.kde.Solid.PowerManagement.PolicyAgent', '/org/kde/Solid/PowerManagement/PolicyAgent']
+    return run(agent + ['org.kde.Solid.PowerManagement.PolicyAgent.HasInhibition', '4'], 5)[1] == 'true'
+
+
+def watch():
+    while True:
+        conf = {**DEFAULT, **load('saver.json', {})}
+        wait = conf['minutes'] * 60
+        out = run(['xprintidle'], 5)[1]
+        idle = int(out) / 1000 if out.isdigit() else 0
+        if conf['on'] and idle >= wait and not busy():
+            subprocess.run([sys.argv[0], '--now', conf['name']])
+            time.sleep(5)
+        else:
+            time.sleep(max(5, min(60, wait - idle)) if conf['on'] else 60)
+
+
+if __name__ == '__main__':
+    if sys.argv[1:2] == ['--watch']:
+        watch()
+    elif sys.argv[1:2] == ['--now']:
+        show(sys.argv[2] if len(sys.argv) > 2 else {**DEFAULT, **load('saver.json', {})}['name'])
+    else:
+        sys.exit(__doc__)

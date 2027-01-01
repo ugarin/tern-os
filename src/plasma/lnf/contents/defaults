@@ -1,5 +1,5 @@
 [kdeglobals][KDE]
-widgetStyle=Breeze
+widgetStyle=Oxygen
 
 [kdeglobals][General]
 ColorScheme=TernLight
@@ -8,10 +8,10 @@ ColorScheme=TernLight
 Theme=Tern
 
 [plasmarc][Theme]
-name=tern
+name=tern-jelly
 
 [Wallpaper]
-Image=TernDay
+Image=TernFlow
 
 [kcminputrc][Mouse]
 cursorTheme=breeze_cursors

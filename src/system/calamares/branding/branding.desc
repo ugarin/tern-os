@@ -27,6 +27,6 @@ style:
     SidebarBackground: "#1b272d"
     SidebarText: "#b6cad5"
     SidebarTextCurrent: "#ffffff"
-    SidebarBackgroundCurrent: "#2f7d99"
+    SidebarBackgroundCurrent: "#2b7cd3"
 slideshow: "show.qml"
 slideshowAPI: 2

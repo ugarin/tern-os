@@ -111,7 +111,7 @@ Win {
                     Rectangle {
                         width: 104
                         height: 96
-                        radius: 14
+                        radius: 6
                         color: wm.containsMouse ? Th.soft : "transparent"
 
                         Ic {
@@ -267,7 +267,7 @@ Win {
 
             width: parent.width
             height: st.height + 28
-            radius: 14
+            radius: 6
             color: Qt.rgba(c.r, c.g, c.b, 0.13)
 
             Rectangle {

@@ -1,0 +1,13 @@
+#!/bin/bash
+# Installs Anthropic's Claude app from Anthropic's own signed source. Only runs when somebody asked for it.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+K=$(mktemp)
+trap 'rm -f $K' EXIT
+curl -fsS -m 30 -o $K https://downloads.claude.ai/claude-desktop/key.asc
+F=$(gpg --show-keys --with-colons "$K" 2> /dev/null | awk -F: '/^fpr/{print $10; exit}')
+[ "$F" = 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE ]
+install -Dm644 $K /usr/share/keyrings/claude-desktop-archive-keyring.asc
+echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/claude-desktop-archive-keyring.asc] https://downloads.claude.ai/claude-desktop/apt/stable stable main" > /etc/apt/sources.list.d/claude-desktop.list
+apt-get -o DPkg::Lock::Timeout=300 update -q
+apt-get -y -q --no-install-recommends -o DPkg::Lock::Timeout=300 install claude-desktop

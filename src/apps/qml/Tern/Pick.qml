@@ -9,7 +9,7 @@ ComboBox {
     signal picked(var v)
 
     implicitWidth: 220
-    implicitHeight: 36
+    implicitHeight: 28
     model: options.map(function (o) { return o[1] })
     currentIndex: options.findIndex(function (o) { return o[0] === c.value })
     onActivated: picked(options[index][0])
@@ -39,18 +39,17 @@ ComboBox {
             g.stroke()
         }
     }
-    background: Rectangle {
-        radius: 8
-        color: c.hovered ? Th.hover : Th.soft
-        border.width: c.activeFocus ? 2 : 0
-        border.color: Th.accent
+    background: Gel {
+        radius: 6
+        pressed: c.pressed
     }
     delegate: ItemDelegate {
         width: c.width
-        height: 34
+        height: 26
         highlighted: c.highlightedIndex === index
         contentItem: Tx {
             text: modelData
+            color: highlighted ? "white" : Th.ink
             font.pixelSize: 13
             font.weight: c.currentIndex === index ? Font.DemiBold : Font.Normal
             elide: Text.ElideRight
@@ -58,8 +57,8 @@ ComboBox {
             verticalAlignment: Text.AlignVCenter
         }
         background: Rectangle {
-            radius: 6
-            color: highlighted ? Th.hover : "transparent"
+            radius: 0
+            color: highlighted ? Th.accent : "transparent"
         }
     }
     popup: Popup {
@@ -72,13 +71,13 @@ ComboBox {
             implicitHeight: contentHeight
             model: c.popup.visible ? c.delegateModel : null
             currentIndex: c.highlightedIndex
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: Scroll {}
         }
         background: Rectangle {
-            radius: 10
+            radius: 4
             color: Th.card
             border.width: 1
-            border.color: Th.line
+            border.color: Th.edge
         }
     }
 }

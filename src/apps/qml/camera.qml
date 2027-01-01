@@ -204,7 +204,7 @@ Win {
         y: 18
         width: 92
         height: 32
-        radius: 16
+        radius: 6
         color: "#c45b48"
 
         Tx {
@@ -367,7 +367,7 @@ Win {
             y: 92
             width: 60
             height: 60
-            radius: 14
+            radius: 6
             color: "#33ffffff"
             clip: true
             border.width: 2
@@ -425,7 +425,7 @@ Win {
 
         width: pt.implicitWidth + 24
         height: 32
-        radius: 16
+        radius: 6
         color: on ? "#e6b156" : "#66000000"
 
         Tx {

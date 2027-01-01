@@ -61,7 +61,7 @@ Win {
             "title": "",
             "date": iso(sel),
             "time": "",
-            "color": "#2f7d99",
+            "color": "#2b7cd3",
             "repeat": "none",
             "kind": kind,
             "remind": 10
@@ -96,7 +96,7 @@ Win {
 
             Tx {
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 300
+                width: parent.width - 360
                 text: Qt.formatDate(new Date(w.y, w.m, 1), "MMMM yyyy")
                 font.pixelSize: 28
                 font.weight: Font.Bold
@@ -178,7 +178,7 @@ Win {
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 3
-                        radius: 13
+                        radius: 6
                         color: cell.sl ? Qt.rgba(Th.accent.r, Th.accent.g, Th.accent.b, 0.14) : cm.containsMouse ? Th.soft : Th.card
                         opacity: cell.inM ? 1 : 0.45
                         border.width: cell.sl ? 2 : 1
@@ -189,7 +189,7 @@ Win {
                             y: 6
                             width: 26
                             height: 26
-                            radius: 13
+                            radius: 6
                             color: cell.tdy ? "#dd7764" : "transparent"
 
                             Tx {
@@ -214,7 +214,7 @@ Win {
                                 model: cell.es.slice(0, 3)
 
                                 Rectangle {
-                                    property color ec: modelData.color || "#2f7d99"
+                                    property color ec: modelData.color || "#2b7cd3"
 
                                     width: parent.width
                                     height: 17
@@ -319,7 +319,7 @@ Win {
                 Rectangle {
                     width: 266
                     height: 58
-                    radius: 14
+                    radius: 6
                     color: em.containsMouse ? Th.hover : Th.card
 
                     Rectangle {
@@ -422,7 +422,7 @@ Win {
             anchors.centerIn: parent
             width: 430
             height: ec2.height + 48
-            radius: 22
+            radius: 6
             color: Th.bg
 
             MouseArea {
@@ -468,12 +468,12 @@ Win {
                     spacing: 10
 
                     Repeater {
-                        model: ["#2f7d99", "#c2788e", "#ca6957", "#dd7764", "#d0942c", "#3e775c", "#377f7a"]
+                        model: ["#2b7cd3", "#c2788e", "#ca6957", "#dd7764", "#d0942c", "#3e775c", "#377f7a"]
 
                         Rectangle {
                             width: 28
                             height: 28
-                            radius: 14
+                            radius: 6
                             color: modelData
 
                             Rectangle {

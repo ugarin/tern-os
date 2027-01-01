@@ -206,6 +206,17 @@ def install_java():
     apt('install', '--no-install-recommends', 'default-jre')
 
 
+def install_claude():
+    sh('/usr/libexec/tern-claude-setup')
+
+
+def remove_claude():
+    apt('purge', 'claude-desktop')
+    for f in ('/etc/apt/sources.list.d/claude-desktop.list', '/usr/share/keyrings/claude-desktop-archive-keyring.asc'):
+        if os.path.exists(f):
+            os.unlink(f)
+
+
 def install_rpm(path):
     p = pkgfile(path, ('.rpm',))
     import tempfile
@@ -384,6 +395,8 @@ CMD = {
     'install-deb': (install_deb, None),
     'install-rpm': (install_rpm, 1),
     'install-java': (install_java, 0),
+    'install-claude': (install_claude, 0),
+    'remove-claude': (remove_claude, 0),
     'update': (update, 0),
     'firewall': (firewall, 1),
     'hostname': (hostname, 1),

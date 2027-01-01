@@ -58,7 +58,7 @@ Win {
         delegate: Rectangle {
             width: parent ? parent.width : 0
             height: 66
-            radius: 16
+            radius: 6
             color: Th.card
             border.width: 1
             border.color: Th.line
@@ -70,7 +70,7 @@ Win {
                 clip: true
                 text: modelData.name
                 color: Th.ink
-                font.family: "IBM Plex Sans"
+                font.family: "DejaVu Sans Condensed"
                 font.pixelSize: 15
                 font.weight: Font.DemiBold
                 selectByMouse: true

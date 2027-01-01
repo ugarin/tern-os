@@ -13,16 +13,21 @@ Rectangle {
     radius: 8
     color: m.containsMouse ? Th.soft : "transparent"
 
-    Rectangle {
+    Gel {       // a proper radio button
         x: 8
         anchors.verticalCenter: parent.verticalCenter
-        width: 18
-        height: 18
-        radius: 9
-        color: "transparent"
-        border.width: c.on ? 6 : 2
-        border.color: c.on ? Th.accent : Th.dim
-        Behavior on border.width { NumberAnimation { duration: 120 } }
+        width: 16
+        height: 16
+        tint: c.on ? Th.accent : "transparent"
+
+        Rectangle {
+            visible: c.on
+            anchors.centerIn: parent
+            width: 6
+            height: 6
+            radius: 3
+            color: "#1a1a1a"
+        }
     }
     Column {
         x: 38

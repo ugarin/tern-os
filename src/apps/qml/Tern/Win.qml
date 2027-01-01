@@ -7,6 +7,11 @@ Window {
     visible: true
     color: Th.bg
 
+    Stripes {
+        anchors.fill: parent
+        z: -1
+    }
+
     Binding {
         target: Th
         property: "dark"

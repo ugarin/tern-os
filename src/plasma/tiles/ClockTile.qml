@@ -10,7 +10,7 @@ Tile {
     PlasmaCore.DataSource {
         engine: "time"
         connectedSources: ["Local"]
-        interval: 1000
+        interval: t.lively ? 1000 : 10000   // no second hand on slow PCs
         onNewData: t.now = new Date()
     }
 
@@ -68,7 +68,8 @@ Tile {
             len: t.d * 0.41
             thick: 1.8 * t.u
             tail: 10 * t.u
-            col: "#db705d"
+            visible: t.lively
+            col: "#d92b20"
             ang: t.now.getSeconds() * 6
         }
 

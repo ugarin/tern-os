@@ -41,7 +41,7 @@ Win {
             Ic {
                 id: lg
 
-                name: "tern-logo"
+                name: "tern-start"
                 size: 150
                 anchors.horizontalCenter: parent.horizontalCenter
 
@@ -76,7 +76,7 @@ Win {
                 horizontalAlignment: Text.AlignHCenter
                 color: Th.dim
                 font.pixelSize: 15
-                text: "Two quick choices, then it's yours. You can change everything later in Control Panel."
+                text: "Pick a layout and a colour scheme. Both can be changed later in Control Panel."
             }
 
         }
@@ -87,7 +87,7 @@ Win {
             spacing: 20
 
             Tx {
-                text: "How should it look?"
+                text: "Layout"
                 font.pixelSize: 27
                 font.weight: Font.Bold
             }
@@ -101,7 +101,7 @@ Win {
                     Rectangle {
                         width: 220
                         height: 236
-                        radius: 18
+                        radius: 6
                         color: Th.card
                         border.width: w.layout === modelData[0] ? 3 : 1
                         border.color: w.layout === modelData[0] ? Th.accent : Th.line
@@ -111,7 +111,7 @@ Win {
                             y: 12
                             width: 196
                             height: 122
-                            source: "file:///usr/share/wallpapers/TernDay/contents/screenshot.jpg"
+                            source: "file:///usr/share/wallpapers/TernFlow/contents/screenshot.jpg"
                             fillMode: Image.PreserveAspectCrop
 
                             Rectangle {
@@ -197,7 +197,7 @@ Win {
             spacing: 20
 
             Tx {
-                text: "Light or dark?"
+                text: "Colour scheme"
                 font.pixelSize: 27
                 font.weight: Font.Bold
             }
@@ -206,12 +206,12 @@ Win {
                 spacing: 18
 
                 Repeater {
-                    model: [[false, "Light", "TernDay"], [true, "Dark", "TernNight"]]
+                    model: [[false, "Light", "TernFlow"], [true, "Dark", "TernDeep"]]
 
                     Rectangle {
                         width: 337
                         height: 246
-                        radius: 18
+                        radius: 6
                         color: Th.card
                         border.width: Th.dark === modelData[0] ? 3 : 1
                         border.color: Th.dark === modelData[0] ? Th.accent : Th.line
@@ -256,7 +256,7 @@ Win {
             spacing: 10
 
             Tx {
-                text: "Good to know"
+                text: "Tips"
                 font.pixelSize: 27
                 font.weight: Font.Bold
                 bottomPadding: 6
@@ -330,7 +330,7 @@ Win {
         Btn {
             primary: true
             busy: w.busy
-            text: w.step === 0 ? "Get started" : w.step === 3 ? "Start using Tern" : "Next"
+            text: w.step === 0 ? "Next" : w.step === 3 ? "Finish" : "Next"
             onClicked: {
                 if (w.step === 3) {
                     w.close();

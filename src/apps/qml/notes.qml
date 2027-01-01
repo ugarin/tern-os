@@ -115,7 +115,7 @@ Win {
 
                 width: 266
                 height: 62
-                radius: 13
+                radius: 6
                 color: on ? "#e6b156" : nm.containsMouse ? Th.soft : "transparent"
 
                 Tx {
@@ -211,7 +211,7 @@ Win {
                 id: ed
 
                 color: Th.ink
-                font.family: "IBM Plex Sans"
+                font.family: "DejaVu Sans Condensed"
                 font.pixelSize: 16
                 wrapMode: TextEdit.Wrap
                 selectByMouse: true

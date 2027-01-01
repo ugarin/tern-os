@@ -153,7 +153,7 @@ Win {
                     Rectangle {
                         width: (parent.width - 14) / 2
                         height: 168
-                        radius: 12
+                        radius: 6
                         scale: hm.pressed ? 0.97 : hm.containsMouse ? 1.015 : 1
 
 
@@ -402,8 +402,8 @@ Win {
                     }
                 }
 
-                ScrollBar.vertical: ScrollBar {
-                }
+                ScrollBar.vertical: Scroll {
+            }
 
                 delegate: Item {
                     width: gv.cellWidth
@@ -413,7 +413,7 @@ Win {
                         x: 6
                         width: parent.width - 12
                         height: 126
-                        radius: 14
+                        radius: 6
                         clip: true
                         color: Th.soft
 
@@ -428,7 +428,7 @@ Win {
                             anchors.centerIn: parent
                             width: 46
                             height: 46
-                            radius: 23
+                            radius: 6
                             color: "#cc000000"
                             visible: tm.containsMouse
 
@@ -601,7 +601,7 @@ Win {
 
         width: parent ? parent.width : 300
         height: 52
-        radius: 13
+        radius: 6
         color: rm.containsMouse ? Th.soft : "transparent"
 
         Rectangle {
@@ -621,7 +621,7 @@ Win {
             gradient: Gradient {
                 GradientStop {
                     position: 0
-                    color: "#3f90ad"
+                    color: "#4a97e6"
                 }
 
                 GradientStop {

@@ -1,11 +1,17 @@
-// One bar at the bottom, apps on the left (classic)
+// One bar at the bottom: Start, open windows with their names, clock on the right
 var b = new Panel();
 b.location = "bottom";
-b.height = BIG ? 54 : 46;
+b.height = BIG ? 46 : 38;
 view(b, false);
-start(b, "tern-logo");
-tasks(b);
-spacer(b);
+var go = start(b, "tern-start");
+go.writeConfig("label", "Start");
+var quick = tasks(b);
+quick.writeConfig("onlyGroupWhenFull", true);
+var win = b.addWidget("org.kde.plasma.taskmanager");
+win.currentConfigGroup = ["General"];
+win.writeConfig("launchers", []);
+win.writeConfig("groupingStrategy", 0);
+win.writeConfig("maxStripes", 1);
 extras(b);
-clock(b, true);
+clock(b, false);
 b.addWidget("org.kde.plasma.showdesktop");

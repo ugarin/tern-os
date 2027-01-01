@@ -15,6 +15,6 @@ dock.alignment = "center";
 view(dock, true);
 dock.minimumLength = 120;
 dock.maximumLength = Math.round(screenGeometry(dock.screen).width * 0.94);
-start(dock, "tern-apps");
+start(dock, "tern-start");
 tasks(dock);
 dock.addWidget("org.kde.plasma.trash");

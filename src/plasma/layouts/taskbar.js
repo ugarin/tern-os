@@ -4,7 +4,7 @@ b.location = "bottom";
 b.height = BIG ? 58 : 50;
 view(b, false);
 spacer(b);
-start(b, "tern-logo");
+start(b, "tern-start");
 tasks(b);
 spacer(b);
 extras(b);

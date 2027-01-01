@@ -74,6 +74,7 @@ def sound():
         'apps': apps,
         'ok': bool(server),
         'boost': kread('plasmaparc', 'General', 'VolumeOverdrive', 'false') == 'true',
+        'startup': kread('ternrc', 'Sound', 'Startup', 'true') == 'true',
         'effects': kread('kdeglobals', 'Sounds', 'Enable', 'true') == 'true',
     }
 
@@ -95,7 +96,7 @@ def sound_default(kind, target):
 
 
 def sound_test():
-    spawn(['paplay', '/usr/share/sounds/freedesktop/stereo/complete.oga'])
+    spawn(['paplay', '/usr/share/sounds/tern/stereo/desktop-login.oga'])
 
 
 # -- brightness ------------------------------------------------------------

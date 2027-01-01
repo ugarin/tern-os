@@ -4,7 +4,7 @@
 import os, sys, json, math
 
 OUT = sys.argv[1]
-CSS = '<style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:#1f2529}.ColorScheme-Background{color:#f6f8f9}.ColorScheme-Highlight{color:#2f7d99}</style>'
+CSS = '<style type="text/css" id="current-color-scheme">.ColorScheme-Text{color:#1f2529}.ColorScheme-Background{color:#f6f8f9}.ColorScheme-Highlight{color:#2b7cd3}</style>'
 
 
 def bb(id, x, y, w, h):
@@ -400,7 +400,7 @@ def scheme(name, c):
         sel = g == 'Selection'
         s += f"[Colors:{g}]\nBackgroundNormal={rgb(bgc)}\nBackgroundAlternate={rgb(alt)}\nDecorationFocus={rgb(c['acc'])}\nDecorationHover={rgb(c['acc'])}\nForegroundNormal={rgb(fg)}\nForegroundActive={rgb('#ffffff' if sel else c['acc'])}\nForegroundInactive={rgb('#e9f2f5' if sel else c['dim'])}\nForegroundLink={rgb('#ffffff' if sel else c['acc'])}\nForegroundVisited={rgb('#bedbea' if sel else '#c2788e')}\nForegroundNegative={rgb('#c45b48')}\nForegroundNeutral={rgb('#d0942c')}\nForegroundPositive={rgb('#3e775c')}\n\n"
     s += f"[Colors:Header][Inactive]\nBackgroundNormal={rgb(c['win'])}\nBackgroundAlternate={rgb(c['win2'])}\nForegroundNormal={rgb(c['fg'])}\nForegroundInactive={rgb(c['dim'])}\n\n"
-    s += f"[ColorEffects:Disabled]\nColor=56,56,56\nColorAmount=0\nColorEffect=0\nContrastAmount=0.65\nContrastEffect=1\nIntensityAmount=0.1\nIntensityEffect=2\n\n[ColorEffects:Inactive]\nChangeSelectionColor=true\nColor=112,111,110\nColorAmount=0.025\nColorEffect=2\nContrastAmount=0.1\nContrastEffect=2\nEnable=false\nIntensityAmount=0\nIntensityEffect=0\n\n[General]\nColorScheme={name.replace(' ','')}\nName={name}\nshadeSortColumn=true\n\n[KDE]\ncontrast=1\n\n[WM]\nactiveBackground={rgb(c['head'])}\nactiveBlend={rgb(c['head'])}\nactiveForeground={rgb(c['fg'])}\ninactiveBackground={rgb(c['win'])}\ninactiveBlend={rgb(c['win'])}\ninactiveForeground={rgb(c['dim'])}\nactiveFont=IBM Plex Sans,10,-1,5,63,0,0,0,0,0\n"
+    s += f"[ColorEffects:Disabled]\nColor=56,56,56\nColorAmount=0\nColorEffect=0\nContrastAmount=0.65\nContrastEffect=1\nIntensityAmount=0.1\nIntensityEffect=2\n\n[ColorEffects:Inactive]\nChangeSelectionColor=true\nColor=112,111,110\nColorAmount=0.025\nColorEffect=2\nContrastAmount=0.1\nContrastEffect=2\nEnable=false\nIntensityAmount=0\nIntensityEffect=0\n\n[General]\nColorScheme={name.replace(' ','')}\nName={name}\nshadeSortColumn=true\n\n[KDE]\ncontrast=1\n\n[WM]\nactiveBackground={rgb(c['head'])}\nactiveBlend={rgb(c['head'])}\nactiveForeground={rgb(c['fg'])}\ninactiveBackground={rgb(c['win'])}\ninactiveBlend={rgb(c['win'])}\ninactiveForeground={rgb(c['dim'])}\nactiveFont=DejaVu Sans Condensed,10,-1,5,63,0,0,0,0,0\n"
     os.makedirs(f'{OUT}/color-schemes', exist_ok=True)
     open(f"{OUT}/color-schemes/{name.replace(' ','')}.colors", 'w').write(s)
 
@@ -408,34 +408,34 @@ def scheme(name, c):
 scheme(
     'Tern Light',
     dict(
-        win='#f5f7f8',
-        win2='#ebeff0',
+        win='#ececec',
+        win2='#e0e4e8',
         view='#ffffff',
-        view2='#f9fbfb',
-        btn='#ffffff',
-        btn2='#eef1f2',
-        fg='#1f2529',
-        dim='#727e81',
-        acc='#2f7d99',
+        view2='#eef4fb',
+        btn='#f3f4f5',
+        btn2='#dde2e6',
+        fg='#141414',
+        dim='#5f6568',
+        acc='#2b7cd3',
         cmp='#23292b',
         cmp2='#2f3638',
-        head='#f0f3f4',
+        head='#dfe3e7',
     ),
 )
 scheme(
     'Tern Dark',
     dict(
-        win='#222729',
-        win2='#2b3133',
-        view='#1a1e1f',
-        view2='#202527',
-        btn='#32393b',
-        btn2='#3c4446',
+        win='#2b2e31',
+        win2='#33373b',
+        view='#1f2123',
+        view2='#25282b',
+        btn='#43494e',
+        btn2='#4d545a',
         fg='#eef3f5',
         dim='#a1adb1',
-        acc='#3f90ad',
+        acc='#4a97e6',
         cmp='#16191a',
         cmp2='#232829',
-        head='#292f31',
+        head='#3a3f44',
     ),
 )

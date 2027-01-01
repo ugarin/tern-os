@@ -1,0 +1,14 @@
+
+[skins]
+skin=/usr/share/audacious/Skins/Refugee
+double_size=TRUE
+equalizer_visible=TRUE
+playlist_visible=TRUE
+playlist_width=275
+playlist_height=116
+player_x=420
+player_y=70
+equalizer_x=420
+equalizer_y=302
+playlist_x=420
+playlist_y=534

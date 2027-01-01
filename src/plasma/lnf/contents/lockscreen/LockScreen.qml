@@ -530,7 +530,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     text: "→"
-                    font.family: "IBM Plex Sans"
+                    font.family: "DejaVu Sans Condensed"
                     color: pw.text.length ? "#2f3b41" : "white"
                     font.pixelSize: 19 * root.k
                     font.weight: Font.Bold

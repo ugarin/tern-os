@@ -230,7 +230,7 @@ Win {
                     text: w.text_
                     color: Th.ink
                     wrapMode: TextEdit.Wrap
-                    font.family: "IBM Plex Sans"
+                    font.family: "DejaVu Sans Condensed"
                     font.pixelSize: 13
                     selectByMouse: true
                 }
@@ -404,7 +404,7 @@ Win {
                     Rectangle {
                         width: 90
                         height: 90
-                        radius: 18
+                        radius: 6
                         color: w.col || "white"
                         border.width: 1
                         border.color: Th.line

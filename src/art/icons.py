@@ -2,6 +2,7 @@
 """Tern OS icon theme generator. Everything here is original artwork, limited to
 the SVG features QtSvg can draw (gradients + opacity, no filters/clips)."""
 
+import colorsys
 import os, math, sys, shutil
 
 OUT = sys.argv[1]
@@ -30,6 +31,7 @@ def squircle(cx, cy, r, n=5.0, steps=72):
 
 SQ = squircle(64, 63, 55)
 SQi = squircle(64, 63, 54.2)
+SQin = squircle(64, 63, 52.4)
 SH = squircle(64, 65.5, 55.5)
 SH2 = squircle(64, 64.5, 55.8)
 
@@ -46,9 +48,51 @@ def blend(a, b, t):
     )
 
 
+def vivid(h, sat=1.55, light=1.0):
+    """Candy colours: push a pigment towards full strength, leave greys alone."""
+    r, g, b = (int(h[i : i + 2], 16) / 255 for i in (1, 3, 5))
+    hue, l, s = colorsys.rgb_to_hls(r, g, b)
+    if max(r, g, b) - min(r, g, b) > 0.09:
+        s = min(0.95, s * sat)
+    return '#%02x%02x%02x' % tuple(round(x * 255) for x in colorsys.hls_to_rgb(hue, min(1, l * light), s))
+
+
+def sheen(cx, cy, r, top, bottom, n=5.0):
+    """The bright cap of glass that sits over the upper half of every icon."""
+    edge = []
+    for i in range(61):
+        t = math.pi + math.pi * i / 60
+        c, s = math.cos(t), math.sin(t)
+        x = cx + math.copysign(abs(c) ** (2 / n), c) * r
+        y = cy + math.copysign(abs(s) ** (2 / n), s) * r
+        edge.append((x, min(y, bottom)))
+    d = 'M%.1f %.1f' % edge[0] + ''.join('L%.1f %.1f' % p for p in edge[1:])
+    return d + f'Q{cx} {top:.1f} {edge[0][0]:.1f} {edge[0][1]:.1f}Z'
+
+
+CAP = sheen(64, 62, 50.5, 76, 58)
+GLASS = (
+    '<linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="{0}"/>'
+    '<stop offset="1" stop-color="#fff" stop-opacity="{1}"/></linearGradient>'
+    '<radialGradient id="gl" cx=".5" cy="1.02" r=".72"><stop offset="0" stop-color="#fff" stop-opacity="{2}"/>'
+    '<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+)
+
+
 def app(a, b, glyph, extra='', mid=None, light=False, shadow=True):
-    a, b = blend(a, b, 0.42), blend(a, b, 0.82)
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs>{grad('b',a,b,.15,0,.85,1,mid)}{grad('h','#ffffff','#ffffff')}<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="{.5 if light else .10}"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="{.03 if light else .05}"/></linearGradient><linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>{extra}</defs><path d="{SH}" fill="#000" fill-opacity=".10"/><path d="{SH2}" fill="#000" fill-opacity=".10"/><path d="{SQ}" fill="url(#b)"/><path d="{SQ}" fill="url(#g)"/>{glyph}<path d="{SQi}" fill="none" stroke="url(#r)" stroke-width="1.6"/></svg>'''
+    """A glass tile: saturated body, glow from below, the symbol, then the cap of light."""
+    if not light:
+        a, b = vivid(a, light=0.98), vivid(b, light=0.86)
+    rim = '#9aa7b0' if light else vivid(b, 1.2, 0.62)
+    glass = GLASS.format(0.6, 0.06, 0.4) if light else GLASS.format(0.78, 0.14, 0.55)
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs>'
+        f'{grad("b", a, b, 0, 0, 0, 1, mid)}{glass}{extra}</defs>'
+        f'<path d="{SH}" fill="#000" fill-opacity=".16"/><path d="{SH2}" fill="#000" fill-opacity=".18"/>'
+        f'<path d="{SQ}" fill="url(#b)"/><path d="{SQ}" fill="url(#gl)"/>{glyph}'
+        f'<path d="{CAP}" fill="url(#gc)"/><path d="{SQi}" fill="none" stroke="{rim}" stroke-width="2"/>'
+        f'<path d="{SQin}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/></svg>'
+    )
 
 
 def dual(g, dy=2.2, op=0.16):
@@ -842,9 +886,43 @@ add(
 )
 
 
+card = lambda x, y, a, c, m: f'<g transform="rotate({a} {x+18} {y+26})">{rr(x, y, 37, 53, 5, W, 'stroke="#7c8a94" stroke-width="1.4"')}{pa(m, c, f'transform="translate({x+18.5} {y+27})"')}</g>'
+HEART = 'M0 11C-16-1-11-12-5-12-2-12 0-9 0-7 0-9 2-12 5-12 11-12 16-1 0 11z'
+SPADE = 'M0-13C14-2 12 7 6 7 3 7 1 5 1 4L4 12H-4L-1 4C-1 5-3 7-6 7-12 7-14-2 0-13z'
+add('kpat org.kde.kpat', app('#5fae6a', '#1f7a3a', card(33, 34, -12, '#22282c', SPADE) + card(56, 36, 10, '#d0281f', HEART)))
+add('kmines org.kde.kmines', app('#c4ccd1', '#7d8b94', dual(''.join(
+    ln(64 + 22 * math.cos(i * math.pi / 4), 64 + 22 * math.sin(i * math.pi / 4), 64 + 33 * math.cos(i * math.pi / 4), 64 + 33 * math.sin(i * math.pi / 4), '#1d2327', 7)
+    for i in range(8)) + ci(64, 64, 24, '#1d2327')) + ci(56, 56, 6, W, 'fill-opacity=".9"')))
+add('kblocks org.kde.kblocks', app('#3d4a63', '#161d2c', ''.join(
+    rr(30 + x * 17.5, 32 + y * 17.5, 15.5, 15.5, 2, c, 'stroke="#000" stroke-opacity=".35"') + rr(32 + x * 17.5, 34 + y * 17.5, 11.5, 4, 1, W, 'fill-opacity=".45"')
+    for x, y, c in ((1, 0, '#e2a516'), (2, 0, '#e2a516'), (2, 1, '#e2a516'), (0, 2, '#c8342b'), (0, 3, '#c8342b'), (1, 3, '#c8342b'), (2, 3, '#2f8fd6'), (3, 3, '#2f8fd6'), (3, 2, '#2f8fd6')))))
+add('pinball', app('#3a55a8', '#14204f', dual(ln(36, 92, 58, 100, '#e0352b', 9) + ln(92, 92, 70, 100, '#e0352b', 9)
+    + ring(48, 50, 9, '#f2b632', 6) + ring(80, 50, 9, '#f2b632', 6) + ring(64, 72, 8, '#f2b632', 5)) + ci(64, 36, 8, '#dfe6ea') + ci(61, 33, 2.6)))
+add('audacious', app('#56606a', '#20262c', dual(rr(26, 32, 76, 38, 4, '#0c1210'))
+    + ''.join(rr(31 + i * 6.6, 65 - h, 5, h, 0, '#49e05a') + rr(31 + i * 6.6, 65 - h, 5, 2.4, 0, '#f0c030') for i, h in enumerate((8, 15, 24, 19, 27, 21, 13, 18, 10, 6)))
+    + ''.join(rr(28 + i * 19, 78, 15.5, 13, 2, '#cfd6db') for i in range(4)) + pa('M33 81l7 3.5-7 3.5z', '#22282c') + rr(52, 81, 2.6, 7, 0, '#22282c') + rr(57, 81, 2.6, 7, 0, '#22282c')
+    + rr(71, 81.5, 6.5, 6.5, 0, '#22282c') + pa('M90 81l5.500 3.500-5.500 3.500z', '#22282c')))
+add('k3b org.kde.k3b', app('#f0a04a', '#c8442a', dual(ci(64, 62, 35, '#e6ecf0') + '') + pa('M64 62L94 44A35 35 0 0 1 99 62z', '#9fd0ea') + pa('M64 62L34 80A35 35 0 0 1 29 62z', '#b9e0c0')
+    + ring(64, 62, 35, '#97a4ad', 1.5) + ci(64, 62, 11, W) + ring(64, 62, 11, '#97a4ad', 1.5) + ci(64, 62, 4.5, '#7c8a94')))
+add('tern-saver preferences-desktop-screensaver', app('#2c5fa8', '#0d1f47', dual(rr(24, 32, 80, 50, 6, '#cdd6dc') + rr(52, 84, 24, 7, 2, '#cdd6dc')) + rr(30, 38, 68, 38, 2, '#070b14')
+    + ''.join(ci(64 + d * math.cos(a), 57 + d * .62 * math.sin(a), r, W) for a, d, r in ((.4, 12, 1), (1.3, 20, 1.6), (2.2, 15, 1.2), (3, 26, 2), (4, 18, 1.4), (4.9, 9, .9), (5.6, 28, 2.1), (.9, 29, 1.9)))))
 # ---- folders
-def folder(em='', a='#86c0dd', b='#4ca2cd', back='#498aab'):
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs>{grad('f',blend(a,b,.3),blend(a,b,.75),.1,0,.9,1)}<linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{back}"/><stop offset="1" stop-color="{back}" stop-opacity=".85"/></linearGradient><linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".3" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs><path d="M12 101q0 10 11 10h82q11 0 11-10V60H12z" fill="#000" fill-opacity=".12" transform="translate(0 2.500)"/><path d="M12 32q0-11 11-11h23q6 0 9 4l6 8h44q11 0 11 11v20H12z" fill="url(#k)"/><rect x="20" y="39" width="88" height="40" rx="6" fill="#fff" fill-opacity=".88"/><path d="M12 56q0-9 10-9h84q10 0 10 9v45q0 10-11 10H23q-11 0-11-10z" fill="url(#f)"/><path d="M12.800 56q0-8.200 9.200-8.200h84q9.200 0 9.200 8.200v45q0 9.200-10.200 9.200H23q-10.200 0-10.200-9.200z" fill="none" stroke="url(#r)" stroke-width="1.600"/><g opacity=".92" transform="translate(64 79) scale(.5) translate(-64 -64)">{em}</g></svg>'''
+def folder(em='', a='#6fb9e4', b='#3a8bcb', back='#3273ad'):
+    """A plastic folder with a sheet of paper in it."""
+    a, b, back = vivid(a, 1.4), vivid(b, 1.5, 0.95), vivid(back, 1.5, 0.9)
+    front = 'M12 56q0-9 10-9h84q10 0 10 9v45q0 10-11 10H23q-11 0-11-10z'
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs>'
+        f'{grad("f", a, b)}{grad("k", back, vivid(back, 1, 1.15))}{GLASS.format(0.75, 0.12, 0.5)}</defs>'
+        '<path d="M12 101q0 10 11 10h82q11 0 11-10V60H12z" fill="#000" fill-opacity=".2" transform="translate(0 3)"/>'
+        f'<path d="M12 32q0-11 11-11h23q6 0 9 4l6 8h44q11 0 11 11v20H12z" fill="url(#k)" stroke="{vivid(back,1.2,.7)}" stroke-width="1.4"/>'
+        '<rect x="20" y="39" width="88" height="40" rx="3" fill="#fff"/><path d="M26 43h60" stroke="#b9c6d0" stroke-width="1.6"/>'
+        f'<path d="{front}" fill="url(#f)"/><path d="{front}" fill="url(#gl)"/>'
+        f'<g transform="translate(64 81) scale(.5) translate(-64 -64)">{dual(em, 3, .3) if em else ""}</g>'
+        '<path d="M15 57q0-7 8-7h82q8 0 8 7v14Q64 86 15 71z" fill="url(#gc)"/>'
+        f'<path d="M12.8 56q0-8.200 9.200-8.200h84q9.200 0 9.200 8.200v45q0 9.200-10.200 9.200H23q-10.200 0-10.200-9.200z" fill="none" stroke="{vivid(b,1.2,.66)}" stroke-width="1.8"/></svg>'
+    )
+
 
 
 F = {}
@@ -1180,6 +1258,18 @@ MONO = {
 B.update(MONO)
 LIGHT = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">{logo(0,0,1.12,tone="light")}</svg>'
 B['tern-logo-light'] = LIGHT
+# the Start button is a glass ball
+ORB = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs>'
+    '<radialGradient id="o" cx=".5" cy=".95" r=".95"><stop offset="0" stop-color="#8fe3ff"/><stop offset=".45" stop-color="#2b86d6"/>'
+    '<stop offset="1" stop-color="#0b2f66"/></radialGradient><linearGradient id="c" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#fff" stop-opacity=".92"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient></defs>'
+    '<circle cx="64" cy="66" r="59" fill="#000" fill-opacity=".25"/><circle cx="64" cy="64" r="58" fill="url(#o)"/>'
+    + logo(0, 3, 0.74, W)
+    + '<path d="M17 50C20 24 40 11 64 11s44 13 47 39Q64 70 17 50z" fill="url(#c)"/>'
+    '<circle cx="64" cy="64" r="58" fill="none" stroke="#0a2a58" stroke-width="2.4"/></svg>'
+)
+B['tern-start'] = ORB
 
 
 # ---- line icons (follow the text colour)

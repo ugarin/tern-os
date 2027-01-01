@@ -398,28 +398,33 @@ def fog():
     p.save("TernMist")
 
 
-def flow():
-    """For the jelly style: glassy blue ribbons, early-2000s in spirit."""
+def flow(name, deep, mid, glow, light):
+    """Silk in blue light: the desktop picture every new computer had around 2002."""
     u, v = XX / W, YY / H
-    stops = np.array([rgb(h) for h in ("#123f6e", "#3b82b4", "#a9d3e2", "#4b91bd", "#14406c")])
-    t = np.clip(v * 0.72 + 0.18 * np.sin(u * 2.6 + 0.6) + 0.10, 0, 1) * 4
-    i = np.minimum(t.astype(int), 3)
-    f = (t - i)[..., None]
-    f = f * f * (3 - 2 * f)
-    img = stops[i] * (1 - f) + stops[i + 1] * f
-    for k in range(26):
-        a = k / 25
-        c = 0.20 + 0.62 * a + 0.15 * np.sin(u * (2.2 + a * 1.5) + a * 4.2) - 0.26 * (u - 0.5) * (1 - a * 1.4)
-        w = 0.010 + 0.030 * abs(np.sin(k * 2.1))
-        d = v - c
-        g = (
-            np.exp(-((d / w) ** 2)) * (0.10 + 0.16 * abs(np.sin(k * 1.3)))
-            + np.exp(-np.clip(d, 0, None) * 26) * (d > 0) * 0.035
-        )
-        img += (255 - img) * g[..., None]
-    p = Print("#ffffff")
-    p.px = img
-    p.save("TernFlow")
+    deep, mid, glow = (np.array(rgb(c)) for c in (deep, mid, glow))
+    fall = np.clip(1.15 - np.hypot((u - 0.62) * 1.1, (v - 0.34) * 1.5), 0, 1)[..., None] ** 1.4
+    img = deep + (mid - deep) * np.clip(fall * 1.5, 0, 1) + (glow - mid) * np.clip(fall - 0.45, 0, 1) * 1.25
+
+    # sheets of silk, each lit along its upper fold and fading out below
+    for k in range(5):
+        a = k / 4
+        fold = 0.30 + 0.17 * k + 0.13 * np.sin(u * (2.3 + 0.35 * k) + 1.9 * k) + 0.05 * np.sin(u * 6.1 - k) - 0.20 * (u - 0.5)
+        d = v - fold
+        body = np.exp(-np.clip(d, 0, None) * (5.5 + 2 * a)) * (1 / (1 + np.exp(-d * 420)))
+        img += (glow - img) * (body * (0.34 - 0.04 * k))[..., None]
+        edge = np.exp(-((d / 0.0022) ** 2)) * 0.55 + np.exp(-((d / 0.012) ** 2)) * 0.28
+        img += (255 - img) * (edge * light * (0.45 + 0.55 * np.sin(u * 3.0 + k) ** 2))[..., None]
+        # fine threads running alongside the fold
+        for n in range(1, 9):
+            t = d - 0.011 * n * (1 + 0.5 * np.sin(u * 2.2 + k))
+            img += (255 - img) * (np.exp(-((t / 0.0011) ** 2)) * light * 0.20 * (1 - n / 9))[..., None]
+
+    # a soft lens of light where the folds meet
+    flare = np.exp(-(((u - 0.66) / 0.20) ** 2 + ((v - 0.30) / 0.16) ** 2))
+    img += (255 - img) * (flare * 0.38 * light)[..., None]
+    picture = Print("#ffffff")
+    picture.px = np.clip(img, 0, 255)
+    picture.save(name)
 
 
 DAY = dict(
@@ -509,4 +514,5 @@ ridges(
     trees=True,
 )
 fog()
-flow()
+flow("TernFlow", "#0b3f86", "#2b7fce", "#a8dcf7", 1.0)
+flow("TernDeep", "#030914", "#0c2c5c", "#2f78b8", 0.62)

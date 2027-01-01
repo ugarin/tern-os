@@ -6,7 +6,7 @@ from ternlib import *
 from ternpc import PcSettings
 
 ADM = ['pkexec', '/usr/libexec/tern-admin']
-ACCENTS = ['#2f7d99', '#2e6e5b', '#b0822a', '#c6452f', '#a8536b', '#5f73a3', '#3f8a86', '#66757a']
+ACCENTS = ['#2b7cd3', '#5f7787', '#3a9a3f', '#e07a1a', '#cf2a27', '#c2408a', '#1f9aa6', '#b8901a']
 W = {
     'weather': 'Weather',
     'clock': 'Clock',
@@ -193,7 +193,7 @@ class Settings(PcSettings):
     @pyqtSlot(result='QVariant')
     def style(self):
         return {
-            'style': load('style.json', {}).get('style', 'glass'),
+            'style': load('style.json', {}).get('style', 'jelly'),
             'bend': float(kread('ternrc', 'Glass', 'Refraction', '1.0') or 1),
             'gloss': float(kread('ternrc', 'Glass', 'Gloss', '0.6') or 0.6),
             'radius': float(kread('ternrc', 'Decoration', 'Radius', '12') or 12),
@@ -201,7 +201,7 @@ class Settings(PcSettings):
 
     @pyqtSlot(str)
     def setStyle(self, s):
-        if s in ('glass', 'jelly', 'solid'):
+        if s in ('jelly', 'metal', 'glass', 'solid'):
             self.work('style', lambda: {'ok': run(['tern-style', s], 60)[0] == 0, 'msg': 'Style changed'})
 
     @pyqtSlot(str, float)

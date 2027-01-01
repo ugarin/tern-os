@@ -15,7 +15,6 @@ function gone() {
 var PINS = [
   "applications:org.kde.dolphin.desktop",
   "applications:firefox.desktop",
-  "applications:tern-claude.desktop",
   "applications:thunderbird.desktop",
   "applications:tern-calendar.desktop",
   "applications:tern-maps.desktop",
@@ -52,9 +51,9 @@ function clock(p, two) {
   c.writeConfig("dateDisplayFormat", two ? 2 : 1);
   c.writeConfig("autoFontAndSize", false);
   {
-    c.writeConfig("fontSize", 10);
-    c.writeConfig("fontWeight", 57);
-    c.writeConfig("fontFamily", "IBM Plex Sans");
+    c.writeConfig("fontSize", 9);
+    c.writeConfig("fontWeight", 75);
+    c.writeConfig("fontFamily", "DejaVu Sans Condensed");
   }
   return c;
 }

@@ -15,7 +15,6 @@ function gone() {
 var PINS = [
   "applications:org.kde.dolphin.desktop",
   "applications:firefox.desktop",
-  "applications:tern-claude.desktop",
   "applications:thunderbird.desktop",
   "applications:tern-calendar.desktop",
   "applications:tern-maps.desktop",
@@ -52,9 +51,9 @@ function clock(p, two) {
   c.writeConfig("dateDisplayFormat", two ? 2 : 1);
   c.writeConfig("autoFontAndSize", false);
   {
-    c.writeConfig("fontSize", 10);
-    c.writeConfig("fontWeight", 57);
-    c.writeConfig("fontFamily", "IBM Plex Sans");
+    c.writeConfig("fontSize", 9);
+    c.writeConfig("fontWeight", 75);
+    c.writeConfig("fontFamily", "DejaVu Sans Condensed");
   }
   return c;
 }
@@ -85,7 +84,7 @@ dock.alignment = "center";
 view(dock, true);
 dock.minimumLength = 120;
 dock.maximumLength = Math.round(screenGeometry(dock.screen).width * 0.94);
-start(dock, "tern-apps");
+start(dock, "tern-start");
 tasks(dock);
 dock.addWidget("org.kde.plasma.trash");
 // default desktop widgets, right-hand column; sizes follow the screen
@@ -94,7 +93,7 @@ for (var i = 0; i < ds.length; i++) {
   var d = ds[i];
   d.wallpaperPlugin = "org.kde.image";
   d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-  d.writeConfig("Image", "file:///usr/share/wallpapers/TernDay");
+  d.writeConfig("Image", "file:///usr/share/wallpapers/TernFlow");
   d.writeConfig("FillMode", 2);
   d.currentConfigGroup = ["General"];
   d.writeConfig("iconSize", BIG ? 4 : 3);
@@ -114,10 +113,10 @@ for (var i = 0; i < ds.length; i++) {
     if (g.height > 700) d.addWidget("org.tern.music", x, y + U + P, 2 * U + P, U - 8);
     if (g.height > 860) {
       d.addWidget("org.tern.sliders", x, y + 2 * (U + P) - 8, U, U);
-      d.addWidget("org.tern.system", x + U + P, y + 2 * (U + P) - 8, U, U);
+      d.addWidget("org.tern.clock", x + U + P, y + 2 * (U + P) - 8, U, U);
     }
     if (BIG) {
-      d.addWidget("org.tern.clock", x, y + 3 * (U + P) - 8, U, U);
+      d.addWidget("org.tern.system", x, y + 3 * (U + P) - 8, U, U);
       d.addWidget("org.tern.photos", x + U + P, y + 3 * (U + P) - 8, U, U);
     }
   }

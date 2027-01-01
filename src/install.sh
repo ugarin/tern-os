@@ -15,6 +15,7 @@ rm -rf $SH/icons/Tern $SH/icons/Tern-dark
 cp -a $T/icons/* $SH/icons/
 [ -d $S/../cache/wp/TernFlow ] || python3 $S/art/wallpapers.py $S/../cache/wp
 cp -r $S/../cache/wp/* $SH/wallpapers/
+python3 $S/art/sounds.py $SH/sounds/tern
 python3 $S/art/theme.py $T/th
 mkdir -p $SH/plasma/desktoptheme
 rm -rf $SH/plasma/desktoptheme/tern*
@@ -42,6 +43,7 @@ mkdir -p $SH/tern/layouts
 cp $S/plasma/layouts/* $SH/tern/layouts/
 mkdir -p $R/etc/xdg
 for f in $S/xdg/*; do case $f in *.head) ;; *) cp $f $R/etc/xdg/ ;; esac; done
+python3 $S/art/notify.py $SH/knotifications5 $R/etc/xdg
 for m in Light Dark; do grep -vE '^(ColorScheme|Name|shadeSort)' $SH/color-schemes/Tern$m.colors | sed '/^\[General\]$/d;/^\[KDE\]$/,/^$/d' > $T/c$m; done
 cat $S/xdg/kdeglobals.head $T/cLight > $R/etc/xdg/kdeglobals
 install -Dm644 $S/plasma/Tern.profile $SH/konsole/Tern.profile
