@@ -165,19 +165,19 @@ Pin: release n=noble
 Pin-Priority: -1
 
 Package: thunderbird*
-Pin: release n=noble-updates
+Pin: release a=noble-updates
 Pin-Priority: -1
 
 Package: thunderbird*
-Pin: release n=noble-security
+Pin: release a=noble-security
 Pin-Priority: -1
 
 Package: thunderbird*
-Pin: release n=jammy-security
+Pin: release n=jammy
 Pin-Priority: 900
 
 Package: *
-Pin: release n=jammy-security
+Pin: release n=jammy
 Pin-Priority: -10
 X
 printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\nAPT::Periodic::AutocleanInterval "7";\n' > $R/etc/apt/apt.conf.d/20auto-upgrades

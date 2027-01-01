@@ -38,7 +38,7 @@ curl -fsSL -o $R/etc/apt/keyrings/packages.mozilla.org.asc https://packages.mozi
 printf 'Types: deb\nURIs: https://packages.mozilla.org/apt\nSuites: mozilla\nComponents: main\nSigned-By: /etc/apt/keyrings/packages.mozilla.org.asc\n' > $R/etc/apt/sources.list.d/mozilla.sources
 printf 'Package: *\nPin: origin packages.mozilla.org\nPin-Priority: 1000\n' > $R/etc/apt/preferences.d/mozilla
 echo 'deb http://security.ubuntu.com/ubuntu jammy-security main' > $R/etc/apt/sources.list.d/jammy-mail.list
-printf 'Package: *\nPin: release n=jammy-security\nPin-Priority: -10\n\nPackage: thunderbird*\nPin: release n=jammy-security\nPin-Priority: 1001\n' > $R/etc/apt/preferences.d/jammy-mail
+printf 'Package: *\nPin: release n=jammy\nPin-Priority: -10\n\nPackage: thunderbird*\nPin: release n=jammy\nPin-Priority: 1001\n' > $R/etc/apt/preferences.d/jammy-mail
 in_root apt-get update
 in_root apt-get install -y --no-install-recommends --allow-downgrades firefox thunderbird
 rm -f $R/etc/apt/sources.list.d/jammy-mail.list $R/etc/apt/preferences.d/jammy-mail
