@@ -23,11 +23,21 @@ ComboBox {
         wrapMode: Text.NoWrap
         verticalAlignment: Text.AlignVCenter
     }
-    indicator: Tx {
+    indicator: Canvas {
         x: c.width - width - 12
-        y: (c.height - height) / 2 - 2
-        text: "⌄"
-        color: Th.dim
+        y: (c.height - height) / 2
+        width: 10
+        height: 6
+        onPaint: {
+            var g = getContext("2d")
+            g.reset()
+            g.strokeStyle = Th.dim
+            g.lineWidth = 1.6
+            g.moveTo(1, 1)
+            g.lineTo(5, 5)
+            g.lineTo(9, 1)
+            g.stroke()
+        }
     }
     background: Rectangle {
         radius: 8

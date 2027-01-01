@@ -15,7 +15,7 @@ def bb(id, x, y, w, h):
     )
 
 
-def nine(prefix, x0, y0, r, fill, line=None, ox=0, L=40):
+def nine(prefix, x0, y0, r, fill, line=None, ox=0, L=40, tight=0):
     """nine-patch rounded rect; the hairline is a filled band so element bounds stay exact"""
     k = 0.5523
     p = prefix
@@ -45,7 +45,7 @@ def nine(prefix, x0, y0, r, fill, line=None, ox=0, L=40):
                 f'C{cx+sx*R:.3f} {cy+sy*R*k:.3f} {cx+sx*R*k:.3f} {cy+sy*R:.3f} {cx} {cy+sy*R:.3f}',
             )
 
-        o, oc = arc(r)
+        o, oc = arc(r - tight)
         full = f'M{o}{oc}L{cx} {cy}Z'
         R = r - 1
         band = f'M{o}{oc}L{cx} {cy+sy*R:.3f}C{cx+sx*R*k:.3f} {cy+sy*R:.3f} {cx+sx*R:.3f} {cy+sy*R*k:.3f} {cx+sx*R:.3f} {cy}Z'
@@ -62,8 +62,13 @@ def nine(prefix, x0, y0, r, fill, line=None, ox=0, L=40):
         ('right', f'M{d} {f}H{e}V{g}H{d}Z', f'M{e-1} {f}H{e}V{g}H{e-1}Z'),
         ('center', f'M{c} {f}H{d}V{g}H{c}Z', ''),
     ]
+    # a shrunken corner still has to report its full size
+    hold = {'topleft': (a, b), 'topright': (d, b), 'bottomleft': (a, g), 'bottomright': (d, g)} if tight else {}
+    frame = {
+        n: f'<rect x="{x}" y="{y}" width="{r}" height="{r}" fill="#000" fill-opacity="0"/>' for n, (x, y) in hold.items()
+    }
     return ''.join(
-        f'<g id="{p}{n}"><path d="{q}" {F}/>' + (f'<path d="{l}" {LN}/>' if line and l else '') + '</g>'
+        f'<g id="{p}{n}">{frame.get(n, "")}<path d="{q}" {F}/>' + (f'<path d="{l}" {LN}/>' if line and l else '') + '</g>'
         for n, q, l in out
     )
 
@@ -132,7 +137,7 @@ def w(path, s):
 def bgfile(r, op, m, P=34, k=0.30, off=8, line=('Text', 0.13), thick=None):
     b = (
         nine('', 0, 0, r, ('Background', op), line)
-        + nine('mask-', 200, 0, r, ('#000', 1))
+        + nine('mask-', 200, 0, r, ('#000', 1), tight=1.6)
         + shadow(400, 0, r, P, k, off)
         + hints(m)
     )

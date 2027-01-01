@@ -1,7 +1,14 @@
 #!/usr/bin/python3 -I
 """Tern OS privileged helper. Started through pkexec only; every input is validated."""
 
-import grp, os, pwd, re, subprocess, sys, shutil, configparser
+import grp
+import os
+import pwd
+import re
+import shutil
+import subprocess
+import sys
+import time
 
 NAME = re.compile(r'^[a-z][a-z0-9_-]{0,30}$')
 ENV = dict(
@@ -237,9 +244,20 @@ def minutes(text, top):
     return int(text)
 
 
+def known_to_timekpr(n):
+    """The time keeper only notices new accounts when it starts."""
+    for attempt in range(2):
+        if 'not found' not in sh('timekpra', '--userinfo', n, ok=True).stdout:
+            return
+        sh('systemctl', 'restart', 'timekpr')
+        time.sleep(5)
+    die('The screen time service did not answer. Restart the PC and try again.')
+
+
 def screen_time(n, weekday, weekend, start, end):
     """Daily minutes and allowed hours for one person. "off" lifts every limit."""
     human(n)
+    known_to_timekpr(n)
     if n in admins():
         die('Administrators cannot be limited. Make this a standard account first.')
     if weekday == 'off':
@@ -260,6 +278,7 @@ def screen_time(n, weekday, weekend, start, end):
 
 def extra_time(n, mins):
     human(n)
+    known_to_timekpr(n)
     sh('timekpra', '--settimeleft', n, '+', str(minutes(mins, 600) * 60))
 
 
@@ -336,7 +355,8 @@ def language(code):
     line = f'{code} UTF-8' if at else f'{name} UTF-8'
     if not re.search('^' + re.escape(line), gen, re.M):
         open('/etc/locale.gen', 'a').write('\n' + line + '\n')
-    sh('locale-gen')
+    # only this one: locale-gen without arguments rebuilds every English variant too
+    sh('localedef', '-i', code, '-c', '-f', 'UTF-8', '-A', '/usr/share/locale/locale.alias', code if at else f'{code}.UTF-8', ok=True)
     short = code.split('_')[0]
     missing = [
         p

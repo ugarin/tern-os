@@ -54,7 +54,8 @@ sed -i s/^live=false/live=true/ /usr/share/sddm/themes/tern/theme.conf
 echo "$U ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/tern-live; chmod 440 /etc/sudoers.d/tern-live
 setfacl -d -m g:family:rwx /home/Shared
 D=/home/$U/Desktop; mkdir -p $D; cp /usr/share/applications/tern-install.desktop $D/0-install.desktop; chmod 755 $D/0-install.desktop; chown -R $U: $D
-mkdir -p /home/$U/.config; printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > /home/$U/.config/kscreenlockerrc; printf '[AC]\nicon=battery-charging\n\n[Battery]\nicon=battery-060\n\n[LowBattery]\nicon=battery-low\n' > /home/$U/.config/powermanagementprofilesrc; chown -R $U: /home/$U/.config
+mkdir -p /home/$U/.config; printf '[Wallet]\nEnabled=false\n' > /home/$U/.config/kwalletrc
+printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > /home/$U/.config/kscreenlockerrc; printf '[AC]\nicon=battery-charging\n\n[Battery]\nicon=battery-060\n\n[LowBattery]\nicon=battery-low\n' > /home/$U/.config/powermanagementprofilesrc; chown -R $U: /home/$U/.config
 exit 0
 X
 chmod 755 $R/usr/libexec/tern-live

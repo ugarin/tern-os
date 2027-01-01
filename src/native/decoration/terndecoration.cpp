@@ -122,7 +122,8 @@ public:
         p->setRenderHint(QPainter::Antialiasing);
         QPainterPath path;
         const QRectF r(rect());
-        const qreal rad = max ? 0 : RADIUS;
+        // without compositing there is no transparency, and round corners would turn black
+        const qreal rad = max || !settings()->isAlphaChannelSupported() ? 0 : RADIUS;
         path.moveTo(0, TITLE);
         path.lineTo(0, rad);
         path.quadTo(0, 0, rad, 0);

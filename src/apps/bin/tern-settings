@@ -354,6 +354,9 @@ class Settings(PcSettings):
 
     def _admin(self, a, stdin):
         r, o, e = run(ADM + a, 3600, input=stdin + '\n')
+        if r == 0 and a[0] == 'autologin':
+            # the wallet opens with the sign-in password, so without one it would only nag
+            kwrite('kwalletrc', 'Wallet', 'Enabled', a[1] == 'off')
         return {
             'ok': r == 0,
             'msg': (
